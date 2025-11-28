@@ -1,0 +1,119 @@
+    Nama API: API Tracking Production
+
+    Tech Stack:
+    - Backend(API): 
+        - Laravel 11 + spatie (sebagai API)
+        - Database MySQl
+        - AWS S3 Bucket (Sebagai tempat penyimpanan semua file unggahan)
+        
+    Fitur:
+    - Autentikasi (Login, Logout) (tidak perlu register sebab akun akan dibuatkan oleh superadmin)
+        - Sistem login nya token based, jadi tidak menyimpan session
+        - sistem login nya hanya akun yang statusnya aktif saja yang bisa login
+
+    - Setiap bisa melakukan update profile, ganti password
+    - Status akun user bisa dinonaktifkan oleh superadmin
+    - Password user bisa direset oleh superadmin, password user setelah direset adalah "qwerty123456"
+
+    Role
+    - superuser
+    - marketing
+    - studio
+    - ppic
+    - keuangan
+    - gudang
+    - produksi
+    - quality_control
+
+    Role tambahan:
+    - client (hanya bisa melihat data project yang berhubungan dengan client tersebut dan mengupload beberapa file yang harus di upload oleh client)
+    - kjas (hanya bisa melihat data project yang dikerjakan oleh cabang KJAS dan mengupdate progress pekerjaan dari setiap item yang ditugaskan kepada cabang KJAS)
+    - kpsa (hanya bisa melihat data project yang dikerjakan oleh cabang KPSA dan mengupdate progress pekerjaan dari setiap item yang ditugaskan kepada cabang KPSA)
+    - smb (hanya bisa melihat data project yang dikerjakan oleh cabang SMB dan mengupdate progress pekerjaan dari setiap item yang ditugaskan kepada cabang SMB)
+    - asd (hanya bisa melihat data project yang dikerjakan oleh cabang ASD dan mengupdate progress pekerjaan dari setiap item yang ditugaskan kepada cabang ASD)
+    - uisa (hanya bisa melihat data project yang dikerjakan oleh cabang UISA dan mengupdate progress pekerjaan dari setiap item yang ditugaskan kepada cabang UISA)
+    - sdb (hanya bisa melihat data project yang dikerjakan oleh cabang SDB dan mengupdate progress pekerjaan dari setiap item yang ditugaskan kepada cabang SDB)
+
+    Cara kerja API Tracking Production:
+    Marketing akan membuat client dan project di sistem jika data client belum ada. Setelah itu, marketing akan membuat project dan mengisi data-data yang diperlukan untuk project tersebut.
+
+    Data project tersebut memiliki 2 status kemungkinan yaitu:
+        with_design:
+        1. Project tersebut sudah memiliki desain dari client (true)
+        2. Project tersebut belum memiliki desain dari client (false)
+
+    - Project sudah memiliki desain
+    Jika project tersebut sudah memiliki desain, file desain tersebut akan langsung teruskan ke bagian studio lalu studio akan membuatkan furniture dari desain tersebut lalu akan dikirimkan ke bagian
+    marketing
+
+    - Project belum memiliki desain
+    Jika project belum memiliki desain, studio akan membuatkan sebuah desain lalu mengupload desain tersebut dalam berupa file yang akan diterima oleh marketing untuk diteruskan kepada client. jika client meminta revisi lalu marketing akan meminta revisi ke studio untuk mereveisi desain tersebut. setelah studio selesai merevisi desain, studio akan mengupload kembali desain tersebut. lalu marketing akan menerima file desain tersebut untuk dikirimkan kepada client. proses revisi ini akan terus berulang sampai client menyetuji desain tersebut dan file desain yang akan di pakai adalah file yang sudah disetujui oleh client. jika client sudah menyetujui desain tersebut selanjutnya studio akan membuat list furniture yang dibutuhkan berdasarkan desain yang telah disetujui, kemudian studio akan mengupload file list furniture dan akan diterima oleh marketing.
+
+    Setelah marketing menerima list furniture dari studio selanjutnya marketing akan membuatkan sebuah surat penawaran harga (sph) berdasarkan list furniture yang telah dibuat oleh studio. setelah itu marketing akan mengirimkan surat penawaran harga (sph) tersebut kepada client. jika client meminta revisi pada surat penawaran harga (sph) maka marketing akan merevisi surat penawaran harga (sph) tersebut dan mengirimkannya kembali kepada client. proses revisi ini akan terus berulang sampai client menyetujui surat penawaran harga (sph) tersebut.
+
+    Jika sph sudah disetujui, studio sudah bisa mengerjakan gambar kerja (untuk cabang/pusat yang mengerjakan gambar kerja adalah KJAS, KPSA, SMB, ASD, UISA, SDB, dan DPSA). untuk supplier tidak mengerjakan gambar kerja. setelah studio selesai membuat gambar kerja, studio akan mengupload file gambar kerja tersebut dan akan diterima oleh bagian marketing.
+
+    Lalu client akan mengirimkan surat perintah kerja (spk), yang kemudian akan di tanda tangani oleh owner perusahaan dan jika sudah ditanda tangani file spk tersebut akan di upload. untuk file spk ini tidak bersifat required karena kadang ada kasus dimana proses produksi sudah mulai baru spk dikirim oleh client
+
+    Lalu ppic akan membagikan pekerjaan kepada cabang perusahaan (Bertujuan untuk membagi cabang mana yang akan mengerjakan item-item yang ada dalam list furniture). item-item yang akan dikerjakan oleh cabang/pusat bisa lebih dari 1 dan juga bisa juga tidak sama sekali. Untuk nama-nama cabang perusahaan yang ada di sistem adalah:
+        1. KJAS (cabang)
+        2. KPSA (cabang)
+        3. SMB (cabang)
+        4. ASD (cabang)
+        5. UISA (cabang)
+        6. SDB (cabang)
+        7. DPSA (pusat)
+        8. Supplier
+
+    Setelah itu ppic akan membuatkan dokumen bahan (dokubah). untuk dokubah ini berisi bahan-bahan yang dibutuhkan untuk membuat furniture yang ada di list furniture. kemudian ppic akan mengupload file tersebut dan akan diterima oleh bagian gudang. lalu bagian gudang akan mengecek seluruh ketersediaan bahan, jika ada bahan yang tidak tersedia maka bagian gudang akan menginputkan bahan apa saja yang tidak tersedia, dan akan membeli semua bahan-bahan yang tidak tersebut tersebut. setelah semua bahan tersedia, bagian gudang akan mengupdate status bahan menjadi "selesai" dan akan diterima oleh bagian produksi. setelah bagian produksi menerima status bahan "selesai" dari bagian gudang, maka bagian produksi akan memulai proses produksi berdasarkan list furniture yang telah disetujui oleh client. produksi akan selalu mengupdate progres pengerjaan item-item yang nanti nya akan dikalkulasikan menjadi sebuah persentase progres dari project tersebut.
+
+    Ini peran keuangan, membuatkan tagihan untuk client membayar semisal progres sudah 30%, maka keuangan akan membuatkan tagihan pembayaran kepada client, lalu semisal progres sudah 70%, keuangan akan membuat tagihan pembayaran ke 2 kepada client. jadi untuk tagihan ini fleksibel tidak harus progres sudah di 30% atau 70% jadi keuangan bisa membuat tagihan kapan saja. Pembuatan tagihan ini bisa dilakukan jika progres project sudah diatas 0%. untuk setiap tagihan pembayaran, client akan selalu mengupload bukti pembayaran yang selanjutnya akan di verifikasi oleh keuangan begitu seterusnya sampai pembayaran lunas 100%.
+
+
+    Setelah semua item-item tersebut sudah selesai dikerjakan maka tahap berikutnya adalah quality_control akan melakukan pengecekan terhadap setiap item-item yang telah selesai dikerjakan, jika berhasil lolos pada tahap pengecekan kualitas maka item-item tersebut akan di beri label bahwa item tersebut siap di packing dan dikirim.
+
+
+sela
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Aku mau buat map gunung di roblox yang memiliki fitur beserta penjelasannya sebagai berikut:
+
+- Sistem checkpoint
+
+untuk partnya dibagi menjadi 3 bagian yaitu, basecamp, checkpoint dan summit.
+
+memiliki beberapa checkpoint dan ada 1 summit, informasi checkpoint dan total summit tampil di leaderstats. dan untuk checkpoint nya anti skip jadi semisal current checkpoint 1, dan aku coba menyentuh checkpoint 3 itu tidak bisa karena harus menyentuh checkpoint 2 dulu. lalu untuk summit harus sudah menyentuh semua checkpoint, nah setelah itu nilai total summit akan bertambah 1. ketika player sudah sampai di summit dan melakukan respawn maka player akan kembali ke basecamp. jika player masih di basecamp atau belum mencapai checkpoint 1 maka informasi yang akan di tampilkan di leaderstats checkpoint adalah basecamp dan begitu seterusnya sampai player berada di summit.
+
+
+
+- overheadgui
+
+player mempunya billboard gui, yang Formatnya seperti ini:
+
+<Role>
+
+<display name>
+
+<title> | Summit <total summit>
+
+
+
+untuk title nya akan berubah tergantung total summit, semisal total summit 1 title nya menjadi "Pemula", jika total summit 50 titlenya menjadi "Pro" dan lain-lain
+
+
+
+dan untuk data-data player buatkan dengan rapih menggunakan ProfileStore
