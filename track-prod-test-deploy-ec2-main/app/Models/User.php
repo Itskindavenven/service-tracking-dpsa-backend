@@ -23,6 +23,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'client_id',
     ];
 
     /**
@@ -70,5 +71,11 @@ class User extends Authenticatable
     public function ppicDeliveries(): HasMany
     {
         return $this->hasMany(Delivery::class, 'ppic_id');
+    }
+
+    // Relasi untuk user Client
+    public function client()
+    {
+    return $this->belongsTo(Client::class);
     }
 }

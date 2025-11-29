@@ -12,76 +12,119 @@ use App\Http\Controllers\API\DesignRevisionController;
 use App\Http\Controllers\API\InvoiceController;
 use App\Http\Controllers\API\ProjectItemController;
 use App\Http\Controllers\API\ClientController;
+use App\Http\Controllers\API\ClientUserController;
 
-// Endpoint publik untuk login dan register
+
+// ======================================================
+// PUBLIC ROUTES (tanpa autentikasi)
+// ======================================================
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
-// Endpoint yang dilindungi oleh autentikasi Sanctum
-Route::middleware(['auth.bearer'])->group(function () {
-    // Endpoint untuk logout
+
+// ======================================================
+// PROTECTED ROUTES (wajib token Sanctum)
+// ======================================================
+Route::middleware(['auth:sanctum'])->group(function () {
+
+    // Logout
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Route untuk mengecek user yang sedang login
+    // Get the logged-in user
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
 
-    // ROUTE UNTUK CRUD PROJECT
+
+    // =============================
+    // PROJECT CRUD
+    // =============================
     Route::apiResource('projects', ProjectController::class);
 
-    // Route untuk upload desain awal
+
+    // =============================
+    // DESIGN FLOW
+    // =============================
+
+    // Upload desain awal
     Route::post('projects/{project}/designs', [DesignController::class, 'uploadInitialDesign']);
 
-    // Route untuk Studio melihat tugasnya
+    // Studio melihat tugas sendiri
     Route::get('designs/my-tasks', [DesignController::class, 'myTasks']);
 
-    // Route untuk Studio upload hasil desain
+    // Studio upload desain final
     Route::post('designs/{design}/upload-final', [DesignController::class, 'uploadFinalDesign']);
 
-    // Route untuk Marketing menyetujui desain
+    // Marketing approve desain
     Route::post('designs/{design}/approve', [DesignController::class, 'approveDesign']);
 
-    // Route untuk Marketing meminta revisi
+    // Marketing request revision
     Route::post('designs/{design}/request-revision', [DesignController::class, 'requestRevision']);
 
-    // Route untuk Studio upload file revisi
+    // Studio upload revisi file
     Route::post('design-revisions/{revision}/upload', [DesignRevisionController::class, 'uploadRevisedFile']);
 
-    // Route untuk melihat detail desain <-- TAMBAHKAN INI
+    // Detail desain
     Route::get('designs/{design}', [DesignController::class, 'show']);
 
-    // Route untuk Gudang konfirmasi bahan
+
+    // =============================
+    // MATERIAL CONFIRMATION (Gudang)
+    // =============================
     Route::post('projects/{project}/confirm-materials', [ProjectController::class, 'confirmMaterials']);
 
-    // Route untuk CRUD Project Items (kita pakai 'update' saja)
-    // Route::apiResource('project-items', ProjectItemController::class)->only(['update']);
-    // Rute untuk aksi pada item spesifik (lihat, ubah, hapus)
-    Route::apiResource('project-items', ProjectItemController::class)->only(['show', 'update', 'destroy']);
 
-    // Rute untuk aksi yang berhubungan dengan proyek (lihat semua item, buat item baru)
+    // =============================
+    // PROJECT ITEMS
+    // =============================
+    Route::apiResource('project-items', ProjectItemController::class)
+        ->only(['show', 'update', 'destroy']);
+
     Route::get('/projects/{project}/items', [ProjectItemController::class, 'index']);
     Route::post('/projects/{project}/items', [ProjectItemController::class, 'store']);
 
-    // Route untuk CRUD Invoices
+
+    // =============================
+    // INVOICES
+    // =============================
     Route::apiResource('invoices', InvoiceController::class)->only(['store', 'show']);
 
-    // Routes untuk aksi pembayaran
+    // Upload bukti pembayaran
     Route::post('invoices/{invoice}/upload-proof', [InvoiceController::class, 'uploadPaymentProof']);
+
+    // Verifikasi pembayaran
     Route::post('invoices/{invoice}/verify', [InvoiceController::class, 'verifyPayment']);
 
-    // Route untuk QC
+
+    // =============================
+    // QUALITY CONTROL (QC)
+    // =============================
     Route::post('projects/{project}/pass-qc', [ProjectController::class, 'passQualityControl']);
 
-    // Route untuk CRUD Deliveries
+
+    // =============================
+    // DELIVERIES
+    // =============================
     Route::apiResource('deliveries', DeliveryController::class)->only(['store']);
 
-    // Route untuk upload dokumen serah terima
+    // Upload dokumen serah terima
     Route::post('deliveries/{delivery}/upload-handover', [DeliveryController::class, 'uploadHandoverDocument']);
 
-    // Route untuk Dashboard
+
+    // =============================
+    // DASHBOARD
+    // =============================
     Route::get('dashboard/projects-overview', [DashboardController::class, 'projectsOverview']);
 
-    // Route untuk CRUD Clients
+
+    // =============================
+    // CLIENT CRUD
+    // =============================
     Route::apiResource('clients', ClientController::class);
+
+
+    // ======================================================
+    // CREATE CLIENT USER (dibuat oleh Marketing/Superadmin)
+    // ======================================================
+    Route::post('client-users', [ClientUserController::class, 'store']);
 });

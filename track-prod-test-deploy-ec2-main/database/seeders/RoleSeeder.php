@@ -21,5 +21,7 @@ class RoleSeeder extends Seeder
         Role::create(['name' => 'PPIC']);
         // Tambahkan peran super-admin untuk manajemen sistem
         Role::create(['name' => 'Super-Admin']);
+        // Role untuk client
+        Role::create(['name' => 'client', 'description' => 'Client user role']);
     }
 }
