@@ -19,6 +19,7 @@ class StoreClientRequest extends FormRequest
             'email' => 'required|string|email|max:255|unique:clients,email',
             'phone_number' => 'nullable|string|max:255',
             'address' => 'nullable|string',
+            'npwp'          => 'nullable|string|max:50',
         ];
     }
 }

@@ -20,6 +20,7 @@ return new class extends Migration
             $table->text('keterangan')->nullable();
             $table->string('foto')->nullable();
             $table->timestamps();
+            $table->string('type')->default('mdl');
         });
     }
 

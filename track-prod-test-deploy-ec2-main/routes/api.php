@@ -139,9 +139,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
      // =============================
     // MDL
     // ==============================
-    Route::post('/mdl', [MDLItemController::class, 'store']) ->middleware('role:marketing');
-    Route::post('/mdl/import', [MDLItemController::class, 'importExcel']);
-    Route::post('/mdl-items/{id}/upload-photo', [MDLItemController::class, 'uploadPhoto']);
+    Route::get('/mdl', [MDLItemController::class, 'index']); // Get All
+    Route::post('/mdl', [MDLItemController::class, 'store']); // Single Store
+    Route::post('/mdl/bulk', [MDLItemController::class, 'bulkStore']); // Bulk Store (Excel Frontend)
+    Route::post('/mdl-items/{id}/upload-photo', [MDLItemController::class, 'uploadPhoto']); // Upload Foto
 
     // MDL Checkout
     Route::post('/orders/mdl/checkout', [MDLOrderController::class, 'checkout']);
@@ -169,4 +170,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/ppic/dokubah/{project}/upload', [PPICDokubahController::class, 'uploadDokubah']);
     // Download dokubah
     Route::get('/ppic/dokubah/{project}/download', [PPICDokubahController::class, 'downloadDokubah']);
+
+
+    Route::apiResource('users', \App\Http\Controllers\API\UserController::class);
  });

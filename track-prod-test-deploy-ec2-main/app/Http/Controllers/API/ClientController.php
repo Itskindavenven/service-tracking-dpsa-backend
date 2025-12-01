@@ -25,6 +25,7 @@ class ClientController extends Controller
     public function show(Client $client)
     {
         Gate::authorize('view clients');
+        $client->load(['projects.marketing']);
         return new ClientResource($client);
     }
 

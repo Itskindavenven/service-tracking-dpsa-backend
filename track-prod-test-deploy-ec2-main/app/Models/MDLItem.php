@@ -9,14 +9,15 @@ class MDLItem extends Model
     protected $table = 'mdl_items';
 
     protected $fillable = [
-        'ruang',
-        'item',
-        'panjang',
-        'lebar',
-        'tinggi',
-        'satuan',
-        'harga',
-        'keterangan',
-        'foto'
+        'Ruang',
+        'Item',
+        'Panjang',
+        'Lebar',
+        'Tinggi',
+        'Satuan',
+        'Harga',
+        'Keterangan',
+        'Foto',
+        'type'
     ];
 }

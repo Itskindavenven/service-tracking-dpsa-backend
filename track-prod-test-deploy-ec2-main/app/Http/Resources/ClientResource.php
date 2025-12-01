@@ -17,6 +17,7 @@ class ClientResource extends JsonResource
             'phone_number' => $this->phone_number,
             'address' => $this->address,
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
+            'projects' => ProjectResource::collection($this->whenLoaded('projects')),
         ];
     }
 }
