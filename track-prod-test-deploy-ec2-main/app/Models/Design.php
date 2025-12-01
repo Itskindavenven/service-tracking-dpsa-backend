@@ -13,6 +13,15 @@ class Design extends Model
 
     protected $guarded = ['id'];
 
+    protected $fillable = [
+        'project_id',
+        'studio_id',
+        'initial_file_path',
+        'final_file_path',
+        'status',          // pending_review, revision_required, approved
+        'approved_at',
+    ];
+
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);

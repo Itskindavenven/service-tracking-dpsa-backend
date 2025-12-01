@@ -13,7 +13,15 @@ use App\Http\Controllers\API\InvoiceController;
 use App\Http\Controllers\API\ProjectItemController;
 use App\Http\Controllers\API\ClientController;
 use App\Http\Controllers\API\ClientUserController;
-
+use App\Http\Controllers\API\MDLItemController;
+use App\Http\Controllers\API\MDLOrderController;
+use App\Http\Controllers\API\CustomOrderController;
+use App\Http\Controllers\API\StudioProjectItemImportController;
+use App\Http\Controllers\API\ProjectApprovalController;
+use App\Http\Controllers\API\ProjectSPKController;
+use App\Http\Controllers\API\PPICController;
+use App\Http\Controllers\API\WarehouseController;
+use App\Http\Controllers\API\PPICDokubahController;
 
 // ======================================================
 // PUBLIC ROUTES (tanpa autentikasi)
@@ -127,4 +135,38 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // CREATE CLIENT USER (dibuat oleh Marketing/Superadmin)
     // ======================================================
     Route::post('client-users', [ClientUserController::class, 'store']);
-});
+
+     // =============================
+    // MDL
+    // ==============================
+    Route::post('/mdl', [MDLItemController::class, 'store']) ->middleware('role:marketing');
+    Route::post('/mdl/import', [MDLItemController::class, 'importExcel']);
+    Route::post('/mdl-items/{id}/upload-photo', [MDLItemController::class, 'uploadPhoto']);
+
+    // MDL Checkout
+    Route::post('/orders/mdl/checkout', [MDLOrderController::class, 'checkout']);
+
+    // Custom Order
+    Route::post('/orders/custom', [CustomOrderController::class, 'create']);
+
+    // Studio Upload List Furniture
+    Route::post('/studio/projects/{projectId}/upload-furniture', [StudioProjectItemImportController::class, 'upload']);
+
+    // Client Upload SPH
+    Route::post('/projects/{id}/approve', [ProjectApprovalController::class, 'approve']);
+
+    // Marketing upload SPK
+    Route::post('/projects/{project}/upload-spk', [ProjectSPKController::class, 'uploadSPK']);
+
+    // PPIC
+    Route::post('/ppic/item/{id}/assign', [PPICController::class, 'assignDivisi']);
+    Route::post('/ppic/bulk-assign', [PPICController::class, 'bulkAssignDivisi']);
+
+    // Warehouse (DPSA)
+    Route::post('/warehouse/item/{id}/material-status', [WarehouseController::class, 'updateMaterialStatus']);
+
+    // Upload dokubah (PPIC)
+    Route::post('/ppic/dokubah/{project}/upload', [PPICDokubahController::class, 'uploadDokubah']);
+    // Download dokubah
+    Route::get('/ppic/dokubah/{project}/download', [PPICDokubahController::class, 'downloadDokubah']);
+ });

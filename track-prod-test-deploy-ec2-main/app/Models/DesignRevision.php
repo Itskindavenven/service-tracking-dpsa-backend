@@ -12,6 +12,14 @@ class DesignRevision extends Model
 
     protected $guarded = ['id'];
 
+    protected $fillable = [
+        'design_id',
+        'revision_number',
+        'client_notes',  
+        'file_path',     // hasil revisi studio
+        
+    ];
+
     public function design(): BelongsTo
     {
         return $this->belongsTo(Design::class);
