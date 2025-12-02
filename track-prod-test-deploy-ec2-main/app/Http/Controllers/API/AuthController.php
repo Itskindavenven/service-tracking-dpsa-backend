@@ -8,9 +8,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use App\Http\Resources\UserResource; // 👈 Pastikan Import ini ada
 
 class AuthController extends Controller
 {
+    // Register (Biasanya dipakai untuk testing awal / seeding superadmin)
     public function register(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -29,8 +31,8 @@ class AuthController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        // Catatan: Secara default, user baru tidak memiliki role.
-        // Role akan diberikan oleh Super-Admin.
+        // Default role jika register manual lewat API (opsional)
+        // $user->assignRole('client');
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
@@ -38,10 +40,11 @@ class AuthController extends Controller
             'message' => 'Registrasi berhasil',
             'access_token' => $token,
             'token_type' => 'Bearer',
-            'user' => $user,
+            'user' => new UserResource($user), // Gunakan Resource agar format konsisten
         ], 201);
     }
 
+    // Login (UPDATE UTAMA DI SINI)
     public function login(Request $request)
     {
         if (!Auth::attempt($request->only('email', 'password'))) {
@@ -56,8 +59,11 @@ class AuthController extends Controller
             'message' => 'Login berhasil',
             'access_token' => $token,
             'token_type' => 'Bearer',
-            'user' => $user,
-            'roles' => $user->getRoleNames(), // Mengambil role user
+            
+            // 👇 KITA GANTI BAGIAN INI
+            // Menggunakan UserResource agar frontend menerima field 'role' (string tunggal)
+            // Contoh output: { "id": 1, "name": "...", "role": "client" }
+            'user' => new UserResource($user), 
         ]);
     }
 

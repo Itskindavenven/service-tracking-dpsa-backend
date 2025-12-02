@@ -144,6 +144,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/mdl/bulk', [MDLItemController::class, 'bulkStore']); // Bulk Store (Excel Frontend)
     Route::post('/mdl-items/{id}/upload-photo', [MDLItemController::class, 'uploadPhoto']); // Upload Foto
 
+    // external
+    Route::get('/mdl', [App\Http\Controllers\API\MDLItemController::class, 'index']);
+
     // MDL Checkout
     Route::post('/orders/mdl/checkout', [MDLOrderController::class, 'checkout']);
 
