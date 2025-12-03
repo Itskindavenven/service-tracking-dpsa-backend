@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(RoleSeeder::class);
         $this->call(PermissionSeeder::class);
+        $this->call(ClientUserSeeder::class);
 
         // Opsional: Buat satu user super-admin untuk testing
         $user = User::create([
@@ -81,5 +82,7 @@ class DatabaseSeeder extends Seeder
             'password' => bcrypt('password'),
         ]);
         $ppicUser->assignRole('PPIC');
+
+
     }
 }

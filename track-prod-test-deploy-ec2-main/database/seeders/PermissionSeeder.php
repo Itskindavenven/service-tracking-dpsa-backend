@@ -44,7 +44,7 @@ class PermissionSeeder extends Seeder
 
         foreach ($permissions as $permission) {
             foreach ($guards as $guard) {
-                Permission::create(['name' => $permission, 'guard_name' => $guard]);
+                Permission::firstOrCreate(['name' => $permission, 'guard_name' => $guard]);
             }
         }
 

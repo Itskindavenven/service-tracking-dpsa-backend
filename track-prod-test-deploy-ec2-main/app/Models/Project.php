@@ -63,8 +63,6 @@ class Project extends Model
     }
 
     protected $casts = [
-        // jika ingin hanya tanggal tanpa waktu:
-        'deadline' => 'date',
-        // Jika Anda ingin datetime: 'deadline' => 'datetime',
+        'dateline' => 'date',
     ];
 }

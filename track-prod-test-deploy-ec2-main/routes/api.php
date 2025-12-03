@@ -29,7 +29,6 @@ use App\Http\Controllers\API\PPICDokubahController;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
-
 // ======================================================
 // PROTECTED ROUTES (wajib token Sanctum)
 // ======================================================
@@ -176,4 +175,18 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
 
     Route::apiResource('users', \App\Http\Controllers\API\UserController::class);
+
+    // Route (endpoint) untuk client 
+    Route::middleware(['auth:sanctum'])->get('/client/projects', function (Request $request) {
+        if (!$request->user()->client_id) {
+            return response()->json(['message' => 'User ini tidak punya client_id'], 403);
+        }
+
+        return \App\Models\Project::where('client_id', $request->user()->client_id)
+            ->with(['marketing'])
+            ->get();
+    });
+    
+    Route::middleware('auth:sanctum')->get('/client/projects', [ClientProjectController::class, 'index']);
+
  });

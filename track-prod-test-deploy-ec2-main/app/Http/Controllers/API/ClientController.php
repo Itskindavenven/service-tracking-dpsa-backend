@@ -24,6 +24,13 @@ class ClientController extends Controller
 
     public function show(Client $client)
     {
+        if (auth()->user()->hasRole('Client')) {
+            if (auth()->user()->client_id !== $client->id) {
+                return response()->json(['message' => 'Tidak punya akses'], 403);
+            }
+            return new ClientResource($client);
+        }
+
         Gate::authorize('view clients');
         $client->load(['projects.marketing']);
         return new ClientResource($client);
@@ -41,4 +48,6 @@ class ClientController extends Controller
         $client->delete();
         return response()->noContent();
     }
+
+    
 }
