@@ -29,12 +29,7 @@ class CustomOrderController extends Controller
             'description' => $request->keterangan,
             'file'        => $filePath,
             'client_id'   => $request->client_id,
-            'marketing_id'=> null,       // jika null diperbolehkan
-            'status'      => "Custom Request",
-            'deadline'    => null,
-            'progress'    => 0,
-            'start_date'  => now(),
-            'due_date'    => null,
+            'progress'    => 0
         ]);
 
         return response()->json([

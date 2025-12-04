@@ -90,6 +90,7 @@ class PermissionSeeder extends Seeder
         $qcRole = Role::findByName('Quality Control');
         $ppicRole = Role::findByName('PPIC');
         $gudangRole = Role::findByName('Gudang');
+        $clientRole = Role::findByName('Client');
 
         // --- BERIKAN PERMISSIONS KE ROLES ---
         $marketingRole->givePermissionTo([
@@ -141,6 +142,14 @@ class PermissionSeeder extends Seeder
             'view project',
             'update project status', // Misal: mengubah status dari 'pending' ke 'in_progress'
             'confirm materials',
+        ]);
+
+        // permissions yang boleh dimiliki client
+        $clientRole->givePermissionTo([
+            'view project',
+            'request revision',
+            'upload payment proof',
+            'create project',
         ]);
     }
 }

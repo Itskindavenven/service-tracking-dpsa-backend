@@ -39,14 +39,25 @@ class ProjectController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
     {
-        // Ijinkan user dengan otorisasi "view project"
+        // 1. Otorisasi (Pastikan role Client punya permission 'view project')
+        // Jika user Client kena error 403, komen baris Gate ini dulu untuk tes.
         Gate::authorize("view project");
 
-        // Ambil semua proyek beserta relasi marketing dan client
-        // Untuk menghindari N+1 problem
-        $projects = Project::with(['marketing', 'client'])->latest()->get();
+        // 2. Mulai Query Builder
+        $query = Project::with(['marketing', 'client'])->latest();
+
+        // 3. Cek apakah frontend mengirim parameter 'client_id'
+        if ($request->has('client_id')) {
+            $query->where('client_id', $request->client_id);
+        }
+
+        // 4. Eksekusi query
+        $projects = $query->get();
 
         return ProjectResource::collection($projects);
     }
@@ -173,4 +184,29 @@ class ProjectController extends Controller
             'data' => new ProjectResource($project),
         ]);
     }
+
+    public function projectsByClient(Request $request)
+    {
+        $user = auth()->user();
+
+        $clientId = $user->client_id;
+
+        if (!$clientId) {
+            return response()->json([
+                'message' => 'User tidak terkait dengan client manapun.'
+            ], 404);
+        }
+
+        $projects = Project::where('client_id', $clientId)
+            ->select('id', 'spk_number', 'status', 'progress')
+            ->orderBy('id', 'desc')
+            ->get();
+
+        return response()->json([
+            'client_name' => $user->client?->name,
+            'projects' => $projects,
+        ]);
+    }
+
+
 }

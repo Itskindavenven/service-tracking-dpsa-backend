@@ -12,16 +12,19 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Alias middleware route
         $middleware->alias([
-            'auth.bearer' => \App\Http\Middleware\AuthenticateWithBearerToken::class,
+            'auth.bearer'        => \App\Http\Middleware\AuthenticateWithBearerToken::class,
+
+            // Tambahkan 3 baris ini:
+            'role'               => \Spatie\Permission\Middlewares\RoleMiddleware::class,
+            'permission'         => \Spatie\Permission\Middlewares\PermissionMiddleware::class,
+            'role_or_permission' => \Spatie\Permission\Middlewares\RoleOrPermissionMiddleware::class,
         ]);
-
     })
-
     ->withProviders([
-        // Tambahkan provider kamu di sini
         App\Providers\AuthServiceProvider::class,
-    ]) // <-- TAMBAHKAN BLOK INI JIKA BELUM ADA
+    ])
     ->withExceptions(function (Exceptions $exceptions) {
         //
     })->create();

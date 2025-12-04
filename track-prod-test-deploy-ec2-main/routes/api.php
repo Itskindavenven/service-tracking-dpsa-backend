@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+// Controllers
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\DashboardController;
 use App\Http\Controllers\API\DeliveryController;
@@ -16,177 +17,141 @@ use App\Http\Controllers\API\ClientUserController;
 use App\Http\Controllers\API\MDLItemController;
 use App\Http\Controllers\API\MDLOrderController;
 use App\Http\Controllers\API\CustomOrderController;
-use App\Http\Controllers\API\StudioProjectItemImportController;
 use App\Http\Controllers\API\ProjectApprovalController;
 use App\Http\Controllers\API\ProjectSPKController;
 use App\Http\Controllers\API\PPICController;
 use App\Http\Controllers\API\WarehouseController;
 use App\Http\Controllers\API\PPICDokubahController;
+use App\Http\Controllers\API\CartController;
+
 
 // ======================================================
-// PUBLIC ROUTES (tanpa autentikasi)
+// PUBLIC ROUTES
 // ======================================================
 Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login',    [AuthController::class, 'login']);
+
 
 // ======================================================
-// PROTECTED ROUTES (wajib token Sanctum)
+// PROTECTED ROUTES (require SANCTUM login)
 // ======================================================
 Route::middleware(['auth:sanctum'])->group(function () {
 
-    // Logout
+    // Auth
     Route::post('/logout', [AuthController::class, 'logout']);
-
-    // Get the logged-in user
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
 
-
-    // =============================
-    // PROJECT CRUD
-    // =============================
+    // ==================================================
+    // PROJECT MASTER
+    // ==================================================
     Route::apiResource('projects', ProjectController::class);
 
+    Route::prefix('projects')->group(function () {
+        Route::get('{project}/items',  [ProjectItemController::class, 'index']);
+        Route::post('{project}/items', [ProjectItemController::class, 'store']);
 
-    // =============================
-    // DESIGN FLOW
-    // =============================
+        Route::post('{project}/confirm-materials', [ProjectController::class, 'confirmMaterials']);
+        Route::post('{project}/pass-qc',           [ProjectController::class, 'passQualityControl']);
 
-    // Upload desain awal
-    Route::post('projects/{project}/designs', [DesignController::class, 'uploadInitialDesign']);
+        Route::post('{id}/approve',    [ProjectApprovalController::class, 'approve']);
+        Route::post('{project}/upload-spk', [ProjectSPKController::class, 'uploadSPK']);
+    });
 
-    // Studio melihat tugas sendiri
-    Route::get('designs/my-tasks', [DesignController::class, 'myTasks']);
+    // ==================================================
+    // DESIGN
+    // ==================================================
+    Route::prefix('designs')->group(function () {
+        Route::post('projects/{project}', [DesignController::class, 'uploadInitialDesign']);
+        Route::get('my-tasks',            [DesignController::class, 'myTasks']);
+        Route::post('{design}/upload-final', [DesignController::class, 'uploadFinalDesign']);
+        Route::post('{design}/approve',      [DesignController::class, 'approveDesign']);
+        Route::post('{design}/request-revision', [DesignController::class, 'requestRevision']);
+        Route::post('revisions/{revision}/upload', [DesignRevisionController::class, 'uploadRevisedFile']);
+        Route::get('{design}', [DesignController::class, 'show']);
+    });
 
-    // Studio upload desain final
-    Route::post('designs/{design}/upload-final', [DesignController::class, 'uploadFinalDesign']);
-
-    // Marketing approve desain
-    Route::post('designs/{design}/approve', [DesignController::class, 'approveDesign']);
-
-    // Marketing request revision
-    Route::post('designs/{design}/request-revision', [DesignController::class, 'requestRevision']);
-
-    // Studio upload revisi file
-    Route::post('design-revisions/{revision}/upload', [DesignRevisionController::class, 'uploadRevisedFile']);
-
-    // Detail desain
-    Route::get('designs/{design}', [DesignController::class, 'show']);
-
-
-    // =============================
-    // MATERIAL CONFIRMATION (Gudang)
-    // =============================
-    Route::post('projects/{project}/confirm-materials', [ProjectController::class, 'confirmMaterials']);
-
-
-    // =============================
-    // PROJECT ITEMS
-    // =============================
-    Route::apiResource('project-items', ProjectItemController::class)
-        ->only(['show', 'update', 'destroy']);
-
-    Route::get('/projects/{project}/items', [ProjectItemController::class, 'index']);
-    Route::post('/projects/{project}/items', [ProjectItemController::class, 'store']);
-
-
-    // =============================
-    // INVOICES
-    // =============================
-    Route::apiResource('invoices', InvoiceController::class)->only(['store', 'show']);
-
-    // Upload bukti pembayaran
-    Route::post('invoices/{invoice}/upload-proof', [InvoiceController::class, 'uploadPaymentProof']);
-
-    // Verifikasi pembayaran
-    Route::post('invoices/{invoice}/verify', [InvoiceController::class, 'verifyPayment']);
-
-
-    // =============================
-    // QUALITY CONTROL (QC)
-    // =============================
-    Route::post('projects/{project}/pass-qc', [ProjectController::class, 'passQualityControl']);
-
-
-    // =============================
-    // DELIVERIES
-    // =============================
+    // ==================================================
+    // DELIVERY
+    // ==================================================
     Route::apiResource('deliveries', DeliveryController::class)->only(['store']);
-
-    // Upload dokumen serah terima
     Route::post('deliveries/{delivery}/upload-handover', [DeliveryController::class, 'uploadHandoverDocument']);
 
+    // ==================================================
+    // INVOICE
+    // ==================================================
+    Route::apiResource('invoices', InvoiceController::class)->only(['store', 'show']);
+    Route::post('invoices/{invoice}/upload-proof', [InvoiceController::class, 'uploadPaymentProof']);
+    Route::post('invoices/{invoice}/verify',       [InvoiceController::class, 'verifyPayment']);
 
-    // =============================
-    // DASHBOARD
-    // =============================
-    Route::get('dashboard/projects-overview', [DashboardController::class, 'projectsOverview']);
-
-
-    // =============================
+    // ==================================================
     // CLIENT CRUD
-    // =============================
+    // ==================================================
     Route::apiResource('clients', ClientController::class);
-
-
-    // ======================================================
-    // CREATE CLIENT USER (dibuat oleh Marketing/Superadmin)
-    // ======================================================
     Route::post('client-users', [ClientUserController::class, 'store']);
 
-     // =============================
-    // MDL
-    // ==============================
-    Route::get('/mdl', [MDLItemController::class, 'index']); // Get All
-    Route::post('/mdl', [MDLItemController::class, 'store']); // Single Store
-    Route::post('/mdl/bulk', [MDLItemController::class, 'bulkStore']); // Bulk Store (Excel Frontend)
-    Route::post('/mdl-items/{id}/upload-photo', [MDLItemController::class, 'uploadPhoto']); // Upload Foto
+    // ==================================================
+    // MDL KATALOG
+    // ==================================================
+    Route::prefix('mdl')->group(function () {
+        Route::get('/',           [MDLItemController::class, 'index']);
+        Route::post('/',          [MDLItemController::class, 'store']);
+        Route::post('/bulk',      [MDLItemController::class, 'bulkStore']);
+        Route::post('/items/{id}/upload-photo', [MDLItemController::class, 'uploadPhoto']);
+    });
 
-    // external
-    Route::get('/mdl', [App\Http\Controllers\API\MDLItemController::class, 'index']);
-
-    // MDL Checkout
-    Route::post('/orders/mdl/checkout', [MDLOrderController::class, 'checkout']);
-
-    // Custom Order
+    // ==================================================
+    // CUSTOM ORDER
+    // ==================================================
     Route::post('/orders/custom', [CustomOrderController::class, 'create']);
 
-    // Studio Upload List Furniture
-    Route::post('/studio/projects/{projectId}/upload-furniture', [StudioProjectItemImportController::class, 'upload']);
+    // ==================================================
+    // PPIC + Warehouse
+    // ==================================================
+    Route::prefix('ppic')->group(function () {
+        Route::post('item/{id}/assign',     [PPICController::class, 'assignDivisi']);
+        Route::post('bulk-assign',          [PPICController::class, 'bulkAssignDivisi']);
+        Route::post('dokubah/{project}/upload', [PPICDokubahController::class, 'uploadDokubah']);
+        Route::get('dokubah/{project}/download', [PPICDokubahController::class, 'downloadDokubah']);
+    });
 
-    // Client Upload SPH
-    Route::post('/projects/{id}/approve', [ProjectApprovalController::class, 'approve']);
+    Route::post('warehouse/item/{id}/material-status', [WarehouseController::class, 'updateMaterialStatus']);
 
-    // Marketing upload SPK
-    Route::post('/projects/{project}/upload-spk', [ProjectSPKController::class, 'uploadSPK']);
+    // ==================================================
+    // DASHBOARD
+    // ==================================================
+    Route::get('/dashboard/projects-overview', [DashboardController::class, 'projectsOverview']);
 
-    // PPIC
-    Route::post('/ppic/item/{id}/assign', [PPICController::class, 'assignDivisi']);
-    Route::post('/ppic/bulk-assign', [PPICController::class, 'bulkAssignDivisi']);
-
-    // Warehouse (DPSA)
-    Route::post('/warehouse/item/{id}/material-status', [WarehouseController::class, 'updateMaterialStatus']);
-
-    // Upload dokubah (PPIC)
-    Route::post('/ppic/dokubah/{project}/upload', [PPICDokubahController::class, 'uploadDokubah']);
-    // Download dokubah
-    Route::get('/ppic/dokubah/{project}/download', [PPICDokubahController::class, 'downloadDokubah']);
-
-
+    // ==================================================
+    // USER CRUD
+    // ==================================================
     Route::apiResource('users', \App\Http\Controllers\API\UserController::class);
 
-    // Route (endpoint) untuk client 
-    Route::middleware(['auth:sanctum'])->get('/client/projects', function (Request $request) {
-        if (!$request->user()->client_id) {
-            return response()->json(['message' => 'User ini tidak punya client_id'], 403);
-        }
+    // ==================================================
+    // CLIENT PROJECT LIST
+    // ==================================================
+    Route::middleware(['role:Client'])
+        ->get('/client/projects', [ProjectController::class, 'projectsByClient']);
 
-        return \App\Models\Project::where('client_id', $request->user()->client_id)
-            ->with(['marketing'])
-            ->get();
+    // ==================================================
+    // CART (Keranjang MDL)
+    // ==================================================
+    Route::prefix('cart')->group(function () {
+        Route::get('/',          [CartController::class, 'index']);
+        Route::post('/',         [CartController::class, 'add']);
+        Route::patch('/items/{id}', [CartController::class, 'updateQty']);
+        Route::delete('/items/{id}', [CartController::class, 'remove']);
+        Route::delete('/clear',     [CartController::class, 'clear']);
     });
-    
-    Route::middleware('auth:sanctum')->get('/client/projects', [ClientProjectController::class, 'index']);
 
- });
+    // ==================================================
+    // MDL ORDER (Checkout + Confirm + Upload SPH)
+    // ==================================================
+    Route::prefix('orders/mdl')->group(function () {
+        Route::post('/checkout',               [MDLOrderController::class, 'checkout']);
+        Route::post('/{project}/confirm',      [MDLOrderController::class, 'confirm']);
+        Route::post('/{project}/upload-sph',   [MDLOrderController::class, 'uploadSPH']);
+        Route::get('/client',                  [MDLOrderController::class, 'clientOrders']);
+    });
+});
