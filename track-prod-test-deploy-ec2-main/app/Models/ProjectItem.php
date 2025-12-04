@@ -10,34 +10,14 @@ class ProjectItem extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'project_id',
-        'mdl_item_id',   
-        'ruang',
-        'item',
-        'panjang',
-        'lebar',
-        'tinggi',
-        'satuan',
-        'harga',
-        'foto',
-        'keterangan',
-        'divisi',
-        'dokubah_file',
-        'dokubah_status',
-        'material_status',
-        'barang_masuk_gudang'
-    ];
+    protected $table = 'project_items';
+
+    // 👇 PENTING: Gunakan guarded kosong agar semua kolom bisa diisi (termasuk status)
+    protected $guarded = [];
 
     // Relasi ke Project
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
-    }
-
-    // Relasi optional ke MDLItem
-    public function mdlItem(): BelongsTo
-    {
-        return $this->belongsTo(MDLItem::class, 'mdl_item_id');
     }
 }

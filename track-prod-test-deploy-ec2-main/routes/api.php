@@ -154,4 +154,30 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/{project}/upload-sph',   [MDLOrderController::class, 'uploadSPH']);
         Route::get('/client',                  [MDLOrderController::class, 'clientOrders']);
     });
+
+    // Project Designs
+    // 1. Ambil List Desain
+    Route::get('/projects/{project}/designs', [DesignController::class, 'index']);
+    
+    // 2. Upload Desain Baru (Method di controller adalah 'store', bukan 'uploadInitialDesign')
+    Route::post('/projects/{project}/designs', [DesignController::class, 'store']);
+    
+    // 3. Hapus Desain
+    Route::delete('/designs/{design}', [DesignController::class, 'destroy']);
+    
+    // 4. Approve Desain (Opsional)
+    Route::post('/designs/{design}/approve', [DesignController::class, 'approve']);
+
+    // ==========================================
+    // FURNITURE LIST ROUTES
+    // ==========================================
+    
+    // 1. Ambil List Item
+    Route::get('/projects/{project}/items', [ProjectItemController::class, 'index']);
+    
+    // 2. Simpan Banyak Item (Bulk) - 👇 INI YANG HILANG/BELUM ADA
+    Route::post('/projects/{project}/items/bulk', [ProjectItemController::class, 'bulkStore']);
+    
+    // 3. Hapus Item
+    Route::delete('/project-items/{item}', [ProjectItemController::class, 'destroy']);
 });

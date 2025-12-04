@@ -4,36 +4,24 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Design extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id'];
+    protected $table = 'designs';
 
-    protected $fillable = [
-        'project_id',
-        'studio_id',
-        'initial_file_path',
-        'final_file_path',
-        'status',          // pending_review, revision_required, approved
-        'approved_at',
-    ];
+    // 👇 PENTING: Izinkan semua kolom diisi
+    protected $guarded = [];
 
-    public function project(): BelongsTo
+    // Relasi
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function project()
     {
         return $this->belongsTo(Project::class);
-    }
-
-    public function studio(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'studio_id');
-    }
-
-    public function revisions(): HasMany
-    {
-        return $this->hasMany(DesignRevision::class);
     }
 }

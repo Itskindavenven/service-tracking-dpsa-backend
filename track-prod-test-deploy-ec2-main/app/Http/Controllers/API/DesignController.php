@@ -5,161 +5,100 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Models\Design;
 use App\Models\Project;
-use App\Models\DesignRevision;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
-use App\Http\Resources\DesignResource;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class DesignController extends Controller
 {
-    /**
-     * Upload desain awal oleh marketing (menugaskan studio)
-     */
-    public function uploadInitialDesign(Request $request, Project $project)
+    public function index($projectId)
     {
-        if (auth()->id() !== $project->marketing_id) {
-            return response()->json(['message' => 'Anda bukan marketing proyek ini.'], 403);
-        }
+        $designs = Design::where('project_id', $projectId)
+            ->with('user')
+            ->latest()
+            ->get();
 
-        $validator = Validator::make($request->all(), [
-            'initial_file' => 'required|file|mimes:jpg,jpeg,png,pdf,zip,rar|max:10240',
-            'studio_id'    => 'required|exists:users,id',
-        ]);
+        $data = $designs->map(function ($design) {
+            return [
+                'id' => $design->id,
+                'title' => $design->title,
+                'file_url' => asset('storage/' . $design->file_path),
+                'type' => $design->type,
+                'status' => $design->status,
+                'uploader' => $design->user->name ?? 'Unknown',
+                'created_at' => $design->created_at->format('d M Y H:i'),
+            ];
+        });
 
-        if ($validator->fails()) return response()->json($validator->errors(), 422);
-
-        if ($project->design) {
-            return response()->json(['message' => 'Desain sudah ada.'], 409);
-        }
-
-        // Upload ke S3
-        $path = $request->file('initial_file')->store('designs/initial', 's3');
-        Storage::disk('s3')->setVisibility($path, 'public');
-
-        $design = Design::create([
-            'project_id'        => $project->id,
-            'studio_id'         => $request->studio_id,
-            'initial_file_path' => Storage::disk('s3')->url($path),
-            'status'            => 'in_progress'
-        ]);
-
-        $project->update([
-            'design_status' => 'in_progress',
-            'status'        => 'design_in_progress',
-        ]);
-
-        return response()->json([
-            'message' => 'Desain awal berhasil di-upload.',
-            'data' => $design
-        ], 201);
+        return response()->json(['data' => $data]);
     }
 
-    /**
-     * Studio upload desain final
-     */
-    public function uploadFinalDesign(Request $request, Design $design)
+    public function store(Request $request, $projectId)
     {
-        if (auth()->id() !== $design->studio_id) {
-            return response()->json(['message' => 'Anda tidak berwenang.'], 403);
+        // 1. Validasi
+        $request->validate([
+            'title' => 'required|string|max:255',
+            // Pastikan max size cukup besar (10MB = 10240KB)
+            'file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240', 
+            'type' => 'required|string',
+        ]);
+
+        try {
+            $project = Project::findOrFail($projectId);
+
+            // 2. Upload File
+            if (!$request->hasFile('file')) {
+                return response()->json(['message' => 'File tidak ditemukan.'], 422);
+            }
+
+            $file = $request->file('file');
+            // Simpan di folder: public/designs/{project_id}
+            $path = $file->store("designs/{$projectId}", 'public');
+
+            if (!$path) {
+                throw new \Exception("Gagal menyimpan file ke storage.");
+            }
+
+            // 3. Simpan ke Database
+            $design = Design::create([
+                'project_id' => $projectId,
+                'user_id' => Auth::id(),
+                'title' => $request->title,
+                'file_path' => $path,
+                'type' => $request->type,
+                'status' => 'pending',
+                'studio_id' => Auth::id()
+            ]);
+
+            // Update status project jika masih negosiasi
+            if ($project->status === 'negotiation') {
+                $project->update(['status' => 'designing']);
+            }
+
+            return response()->json([
+                'message' => 'Desain berhasil diupload',
+                'data' => $design
+            ], 201);
+
+        } catch (\Exception $e) {
+            Log::error("Upload Design Error: " . $e->getMessage());
+            return response()->json([
+                'message' => 'Gagal upload: ' . $e->getMessage()
+            ], 500);
         }
-
-        $validator = Validator::make($request->all(), [
-            'final_file' => 'required|file|mimes:jpg,jpeg,png,pdf,zip,rar|max:10240',
-        ]);
-
-        if ($validator->fails()) return response()->json($validator->errors(), 422);
-
-        // Upload ke S3
-        $path = $request->file('final_file')->store('designs/final', 's3');
-        Storage::disk('s3')->setVisibility($path, 'public');
-
-        $design->update([
-            'final_file_path' => Storage::disk('s3')->url($path),
-            'status'          => 'pending_marketing_review'
-        ]);
-
-        $design->project->update([
-            'status'        => 'waiting_marketing_review',
-            'design_status' => 'waiting_review',
-        ]);
-
-        return response()->json([
-            'message' => 'Desain final berhasil di-upload.',
-            'data'    => new DesignResource($design)
-        ]);
     }
 
-    /**
-     * Marketing approve desain
-     */
-    public function approveDesign(Design $design)
+    public function destroy($id)
     {
-        // Pastikan yang approve adalah marketing proyek
-        if (auth()->id() !== $design->project->marketing_id) {
-            return response()->json(['message' => 'Anda bukan marketing proyek ini.'], 403);
+        $design = Design::findOrFail($id);
+        
+        if (Storage::disk('public')->exists($design->file_path)) {
+            Storage::disk('public')->delete($design->file_path);
         }
 
-        if (!$design->final_file_path) {
-            return response()->json(['message' => 'Desain final belum di-upload.'], 422);
-        }
+        $design->delete();
 
-        $design->update([
-            'status'      => 'approved',
-            'approved_at' => now()
-        ]);
-
-        $design->project->update([
-            'design_status' => 'approved',
-            'status'        => 'waiting_for_sph' // Client akan upload SPH
-        ]);
-
-        return response()->json([
-            'message' => 'Desain disetujui oleh marketing.',
-            'data'    => new DesignResource($design)
-        ]);
-    }
-
-    /**
-     * Marketing meminta revisi desain
-     */
-    public function requestRevision(Request $request, Design $design)
-    {
-        if (auth()->id() !== $design->project->marketing_id) {
-            return response()->json(['message' => 'Anda bukan marketing proyek ini.'], 403);
-        }
-
-        $validator = Validator::make($request->all(), [
-            'revision_notes' => 'required|string',
-        ]);
-        if ($validator->fails()) return response()->json($validator->errors(), 422);
-
-        // Buat entri revisi
-        $revision = DesignRevision::create([
-            'design_id'       => $design->id,
-            'revision_notes'  => $request->revision_notes,
-            'revision_number' => $design->revisions()->count() + 1
-        ]);
-
-        $design->update(['status' => 'revision_required']);
-
-        $design->project->update([
-            'status'        => 'revision_in_progress',
-            'design_status' => 'revision_required'
-        ]);
-
-        return response()->json([
-            'message' => 'Revisi telah dicatat.',
-            'data'    => $revision
-        ], 201);
-    }
-
-    /**
-     * Show detail design
-     */
-    public function show(Design $design)
-    {
-        $design->load(['project.client', 'studio', 'revisions']);
-        return new DesignResource($design);
+        return response()->json(['message' => 'Desain dihapus']);
     }
 }

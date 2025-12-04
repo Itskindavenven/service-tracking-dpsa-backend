@@ -1,101 +1,119 @@
 <?php
 
-// namespace App\Http\Controllers\API;
-
-// use App\Http\Controllers\Controller;
-// use App\Http\Requests\UpdateProjectItemRequest;
-// use App\Models\ProjectItem;
-// use App\Models\Project;
-
-// class ProjectItemController extends Controller
-// {
-//     /**
-//      * Update the specified resource in storage.
-//      */
-//     public function update(UpdateProjectItemRequest $request, ProjectItem $projectItem)
-//     {
-//         $projectItem->update($request->validated());
-
-//         // Ambil parent project
-//         $project = $projectItem->project;
-//         // Hitung rata-rata progress dari semua item milik project ini
-//         $averageProgress = $project->items()->avg('progress');
-//         // Update progress project utama
-//         $project->update(['progress' => round($averageProgress)]);
-
-//         return response()->json([
-//             'message' => 'Progress item berhasil diperbarui.',
-//             'data' => $projectItem,
-//         ]);
-//     }
-// }
-
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreProjectItemRequest;
-use App\Http\Requests\UpdateProjectItemRequest;
-use App\Http\Resources\ProjectItemResource;
 use App\Models\Project;
 use App\Models\ProjectItem;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ProjectItemController extends Controller
 {
     /**
      * Menampilkan semua item milik sebuah proyek.
      */
-    public function index(Project $project)
+    public function index(Request $request, $projectId)
     {
-        Gate::authorize('view project');
-        return ProjectItemResource::collection($project->items);
+        try {
+            // Pastikan ID valid
+            $id = ($projectId instanceof Project) ? $projectId->id : $projectId;
+
+            // Ambil data
+            $items = ProjectItem::where('project_id', $id)->latest()->get();
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Data fetched successfully',
+                'data' => $items
+            ], 200);
+
+        } catch (\Exception $e) {
+            Log::error('Fetch Items Error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengambil data: ' . $e->getMessage(),
+                'data' => []
+            ], 500);
+        }
     }
 
     /**
-     * Membuat item baru untuk sebuah proyek.
+     * Simpan Banyak Item (Bulk Import Excel)
      */
-    public function store(StoreProjectItemRequest $request, Project $project)
+    public function bulkStore(Request $request, $projectId)
     {
-        $item = $project->items()->create($request->validated());
-        return response()->json(new ProjectItemResource($item), 201);
-    }
-
-    /**
-     * Menampilkan detail satu item.
-     */
-    public function show(ProjectItem $projectItem)
-    {
-        Gate::authorize('view project');
-        return new ProjectItemResource($projectItem);
-    }
-
-    /**
-     * Mengubah data item (progress oleh Produksi, atau detail oleh Marketing).
-     */
-    public function update(UpdateProjectItemRequest $request, ProjectItem $projectItem)
-    {
-        if (!auth()->user()->can('manage project items') && !auth()->user()->can('update project progress')) {
-            return response()->json(['message' => 'Forbidden'], 403);
+        // 1. Ambil ID Proyek
+        $id = ($projectId instanceof Project) ? $projectId->id : $projectId;
+        
+        // 2. Cek apakah proyek ada
+        $project = Project::find($id);
+        if (!$project) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Project not found'
+            ], 404);
         }
 
-        $projectItem->update($request->validated());
+        // 3. Validasi Input
+        $validator = \Validator::make($request->all(), [
+            'items' => 'required|array',
+            'items.*.item' => 'required|string',
+        ]);
 
-        if ($request->has('progress')) {
-            $project = $projectItem->project;
-            $averageProgress = $project->items()->avg('progress');
-            $project->update(['progress' => round($averageProgress)]);
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validasi gagal',
+                'errors' => $validator->errors()
+            ], 422);
         }
 
-        return new ProjectItemResource($projectItem);
+        try {
+            DB::beginTransaction();
+
+            foreach ($request->items as $row) {
+                $project->items()->create([
+                    'ruang'      => $row['ruang'] ?? 'Umum',
+                    'item'       => $row['item'],
+                    'panjang'    => isset($row['p']) ? (float) $row['p'] : 0,
+                    'lebar'      => isset($row['l']) ? (float) $row['l'] : 0,
+                    'tinggi'     => isset($row['t']) ? (float) $row['t'] : 0,
+                    'satuan'     => $row['sat'] ?? 'Unit',
+                    'harga'      => 0, 
+                    'keterangan' => $row['keterangan'] ?? '-',
+                    'status'     => 'Menunggu PPIC', // Status awal
+                ]);
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Berhasil menambahkan ' . count($request->items) . ' item furniture.',
+            ], 201);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Bulk Store Error: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menyimpan: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
-    /**
-     * Menghapus item dari proyek.
-     */
-    public function destroy(ProjectItem $projectItem)
+    public function destroy($id)
     {
-        Gate::authorize('manage project items');
-        $projectItem->delete();
-        return response()->noContent();
+        try {
+            $item = ProjectItem::findOrFail($id);
+            $item->delete();
+            return response()->json(['success' => true, 'message' => 'Item dihapus']);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Gagal menghapus item'], 500);
+        }
     }
 }
