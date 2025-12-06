@@ -6,14 +6,12 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up()
     {
         Schema::table('projects', function (Blueprint $table) {
+            // Cek dulu biar gak error kalau kolom sudah ada
             if (!Schema::hasColumn('projects', 'spk_number')) {
-                $table->string('spk_number')->nullable()->after('sph_file');
+                $table->string('spk_number')->nullable()->after('status');
             }
             if (!Schema::hasColumn('projects', 'spk_file')) {
                 $table->string('spk_file')->nullable()->after('spk_number');
@@ -21,9 +19,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down()
     {
         Schema::table('projects', function (Blueprint $table) {

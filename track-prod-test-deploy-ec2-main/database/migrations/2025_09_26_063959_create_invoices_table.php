@@ -3,8 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use App\Models\Project;
-use App\Models\User;
 
 return new class extends Migration
 {
@@ -15,15 +13,25 @@ return new class extends Migration
     {
         Schema::create('invoices', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(Project::class)->constrained()->cascadeOnDelete();
-            $table->foreignIdFor(User::class, 'finance_id')->comment('User dari dep. Keuangan')->constrained('users');
+            
+            // Relasi ke project (wajib)
+            $table->foreignId('project_id')->constrained()->cascadeOnDelete();
+            
+            // Relasi ke user keuangan (nullable jika user dihapus)
+            $table->foreignId('finance_id')->nullable()->constrained('users')->nullOnDelete(); 
+            
             $table->string('invoice_number')->unique();
-            $table->string('description')->comment('Contoh: Pembayaran Termin 1 (30%)');
+            $table->string('termin'); // Termin 1, Pelunasan, dll
             $table->decimal('amount', 15, 2);
             $table->date('due_date');
-            $table->enum('status', ['pending', 'paid', 'overdue'])->default('pending');
-            $table->string('payment_proof_path')->nullable()->comment('Path bukti transfer dari client');
+            
+            // Status pembayaran
+            $table->string('status')->default('unpaid'); // unpaid, waiting_verification, paid
+            
+            // Bukti bayar
+            $table->string('payment_proof_path')->nullable();
             $table->timestamp('paid_at')->nullable();
+            
             $table->timestamps();
         });
     }
