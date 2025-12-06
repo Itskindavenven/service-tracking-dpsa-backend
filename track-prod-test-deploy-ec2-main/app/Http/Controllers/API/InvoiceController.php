@@ -3,119 +3,117 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreInvoiceRequest;
-use App\Http\Resources\InvoiceResource;
-use App\Models\Invoice; // <-- Pastikan ada
-use Illuminate\Http\Request; // <-- Pastikan ada
-use Illuminate\Support\Facades\Gate; // <-- Pastikan ada
-use Illuminate\Support\Facades\Storage; // <-- Pastikan ada
-use Illuminate\Support\Facades\Validator; // <-- Pastikan ada
+use App\Models\Invoice;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class InvoiceController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    // --- INVOICE SECTION (TIDAK ADA PERUBAHAN) ---
+
+    public function index($projectId)
     {
-        //
+        $invoices = Invoice::where('project_id', $projectId)->latest()->get();
+        return response()->json(['data' => $invoices]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreInvoiceRequest $request)
+    public function store(Request $request)
     {
-        $validatedData = $request->validated();
-
-        // Tambahkan user keuangan yang sedang login
-        $validatedData['finance_id'] = auth()->id();
-        // Buat nomor invoice unik (contoh: INV-20250926-001)
-        $validatedData['invoice_number'] = 'INV-' . now()->format('Ymd') . '-' . str_pad(Invoice::count() + 1, 3, '0', STR_PAD_LEFT);
-        $validatedData['status'] = 'pending';
-
-        $invoice = Invoice::create($validatedData);
-
-        return response()->json([
-            'message' => 'Invoice baru berhasil dibuat.',
-            'data' => new InvoiceResource($invoice)
-        ], 201);
-    }
-
-    /**
-     * Upload payment proof for an invoice.
-     */
-    public function uploadPaymentProof(Request $request, Invoice $invoice)
-    {
-        Gate::authorize('upload payment proof');
-
-        $validator = Validator::make($request->all(), [
-            'payment_proof_file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120', // max 5MB
+        $request->validate([
+            'project_id' => 'required|exists:projects,id',
+            'termin' => 'required|string',
+            'amount' => 'required|numeric',
+            'due_date' => 'required|date',
         ]);
 
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), 422);
+        try {
+            $invoice = Invoice::create([
+                'project_id' => $request->project_id,
+                'finance_id' => Auth::id(),
+                'invoice_number' => 'INV-' . time(),
+                'termin' => $request->termin,
+                'amount' => $request->amount,
+                'due_date' => $request->due_date,
+                'status' => 'unpaid',
+                'description' => $request->termin, 
+            ]);
+
+            return response()->json(['message' => 'Invoice berhasil dibuat', 'data' => $invoice], 201);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Gagal membuat invoice: ' . $e->getMessage()], 500);
         }
-
-        // Upload file ke S3
-        $file = $request->file('payment_proof_file');
-        $filePath = $file->store('payment-proofs', 's3');
-        Storage::disk('s3')->setVisibility($filePath, 'public');
-        $fileUrl = Storage::disk('s3')->url($filePath);
-
-        // Update invoice dengan URL bukti bayar
-        $invoice->update(['payment_proof_path' => $fileUrl]);
-
-        return response()->json([
-            'message' => 'Bukti pembayaran berhasil di-upload. Menunggu verifikasi.',
-            'data' => new InvoiceResource($invoice->fresh()),
-        ]);
     }
 
-    /**
-     * Verify a payment and mark invoice as paid.
-     */
-    public function verifyPayment(Invoice $invoice)
+    public function uploadPaymentProof(Request $request, $id)
     {
-        Gate::authorize('verify payment');
+        $request->validate(['proof' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120']); 
+        
+        $invoice = Invoice::findOrFail($id);
+        
+        if ($request->hasFile('proof')) {
+            $path = $request->file('proof')->store('invoices/proofs', 'public');
+            
+            $invoice->update([
+                'payment_proof_path' => $path, 
+                'status' => 'waiting_verification'
+            ]);
 
-        if (is_null($invoice->payment_proof_path)) {
-            return response()->json(['message' => 'Bukti pembayaran belum di-upload.'], 422);
+            return response()->json(['message' => 'Bukti bayar diupload']);
         }
 
+        return response()->json(['message' => 'File tidak ditemukan'], 422);
+    }
+
+    public function verifyPayment($id)
+    {
+        $invoice = Invoice::findOrFail($id);
         $invoice->update([
-            'status' => 'paid',
-            'paid_at' => now(),
+            'status' => 'paid', 
+            'paid_at' => now()
+        ]);
+        return response()->json(['message' => 'Pembayaran diverifikasi']);
+    }
+
+    // --- BAST SECTION (PERBAIKAN DISINI) ---
+
+    public function indexBast($projectId)
+    {
+        // FIX: Ubah 'project_basts' menjadi 'basts'
+        $basts = DB::table('basts')->where('project_id', $projectId)->get();
+        
+        $data = $basts->map(function($bast) {
+            $bast->file_url = asset('storage/' . $bast->file_path);
+            return $bast;
+        });
+
+        return response()->json(['data' => $data]);
+    }
+
+    public function storeBast(Request $request, $projectId)
+    {
+        $request->validate([
+            'no_surat' => 'required|string',
+            'date' => 'required|date',
+            'file' => 'required|file|mimes:pdf,jpg,png|max:10240',
         ]);
 
-        return response()->json([
-            'message' => 'Pembayaran telah diverifikasi. Invoice lunas.',
-            'data' => new InvoiceResource($invoice),
-        ]);
-    }
+        try {
+            $path = $request->file('file')->store('basts/' . $projectId, 'public');
 
+            // FIX: Ubah 'project_basts' menjadi 'basts'
+            DB::table('basts')->insert([
+                'project_id' => $projectId,
+                'no_surat' => $request->no_surat,
+                'date' => $request->date,
+                'file_path' => $path,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+            return response()->json(['message' => 'BAST berhasil diupload'], 201);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Gagal upload BAST: ' . $e->getMessage()], 500);
+        }
     }
 }

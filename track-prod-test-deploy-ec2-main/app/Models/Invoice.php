@@ -4,20 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Invoice extends Model
 {
     use HasFactory;
-    protected $guarded = ['id'];
+    protected $guarded = [];
 
-    public function project(): BelongsTo
+    // Relasi ke Project
+    public function project()
     {
         return $this->belongsTo(Project::class);
-    }
-
-    public function finance(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'finance_id');
     }
 }

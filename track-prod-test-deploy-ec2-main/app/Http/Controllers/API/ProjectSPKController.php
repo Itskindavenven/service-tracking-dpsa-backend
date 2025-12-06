@@ -9,36 +9,67 @@ use Illuminate\Support\Facades\Storage;
 
 class ProjectSPKController extends Controller
 {
-    public function uploadSPK(Request $request, Project $project)
+    // Upload & Simpan SPK
+    public function uploadSPK(Request $request, $projectId)
     {
-        // 1. Validasi role — hanya marketing PIC
-        if (auth()->id() !== $project->marketing_id) {
-            return response()->json([
-                'message' => 'Anda tidak berwenang mengupload SPK untuk proyek ini.'
-            ], 403);
+        // 1. Validasi
+        $request->validate([
+            'spk_number' => 'nullable|string|max:255',
+            'spk_file'   => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240' // Max 10MB
+        ]);
+
+        $project = Project::findOrFail($projectId);
+
+        // 2. Simpan Nomor SPK
+        if ($request->filled('spk_number')) {
+            $project->spk_number = $request->spk_number;
         }
 
-        // 2. Validasi input
-        $request->validate([
-            'spk_number' => 'required|string|max:255',
-            'spk_file'   => 'required|file|mimes:pdf,jpg,jpeg,png|max:10000'
-        ]);
+        // 3. Upload File (Jika ada)
+        if ($request->hasFile('spk_file')) {
+            // Hapus file lama jika ada (optional, biar hemat storage)
+            if ($project->spk_file) {
+                // Logika hapus file lama (tergantung path Anda menyimpan full url atau path relative)
+                // Storage::disk('public')->delete($project->spk_file); 
+            }
 
-        // 3. Upload file SPK ke S3
-        $path = $request->file('spk_file')->store('spk', 's3');
-        Storage::disk('s3')->setVisibility($path, 'public');
-        $url = Storage::disk('s3')->url($path);
+            // Simpan ke storage 'public/spk'
+            $path = $request->file('spk_file')->store('spk', 'public');
+            $project->spk_file = $path; // Simpan path-nya saja
+        }
 
-        // 4. Simpan ke database
-        $project->update([
-            'spk_number' => $request->spk_number,
-            'spk_file'   => $url,
-            'status'     => 'spk_uploaded', // stage baru
-        ]);
+        // 4. Update Status (Optional: hanya jika file sudah ada)
+        if ($project->spk_file) {
+            // Jangan ubah status 'in_progress' atau 'completed' kembali ke 'spk_uploaded'
+            if (!in_array($project->status, ['in_progress', 'production', 'delivery', 'completed'])) {
+                $project->status = 'spk_uploaded';
+            }
+        }
 
+        $project->save();
+
+        // 5. Kembalikan Response dengan URL Lengkap
         return response()->json([
-            'message' => 'SPK berhasil di-upload.',
-            'data'    => $project
+            'message' => 'SPK berhasil disimpan.',
+            'data' => [
+                'spk_number' => $project->spk_number,
+                'spk_file_url' => $project->spk_file ? asset('storage/' . $project->spk_file) : null,
+                'status' => $project->status
+            ]
+        ]);
+    }
+    
+    // Ambil Data SPK
+    public function show($projectId)
+    {
+        $project = Project::findOrFail($projectId);
+        
+        return response()->json([
+            'data' => [
+                'spk_number' => $project->spk_number,
+                'spk_file_url' => $project->spk_file ? asset('storage/' . $project->spk_file) : null,
+                'status' => $project->status
+            ]
         ]);
     }
 }

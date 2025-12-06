@@ -7,24 +7,29 @@ use App\Models\Project;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
+        // Hapus tabel lama agar bersih
+        Schema::dropIfExists('quotations');
+
         Schema::create('quotations', function (Blueprint $table) {
             $table->id();
             $table->foreignIdFor(Project::class)->constrained()->cascadeOnDelete();
-            $table->string('file_path');
-            $table->decimal('amount', 15, 2);
-            $table->enum('status', ['sent', 'approved', 'rejected'])->default('sent');
+            
+            // KOLOM BARU YANG SEBELUMNYA HILANG
+            $table->string('sph_number')->nullable(); 
+            
+            $table->string('file_path')->nullable();
+            $table->decimal('amount', 15, 2)->nullable();
+            
+            // Tambahkan status 'draft' dan 'revision_required'
+            $table->enum('status', ['draft', 'sent', 'approved', 'rejected', 'revision_required'])->default('draft');
+            
+            $table->text('client_notes')->nullable();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('quotations');
