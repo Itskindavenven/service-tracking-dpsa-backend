@@ -5,38 +5,35 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use App\Models\Project;
+use App\Models\User;
+use App\Notifications\NewOrderNotification;
+use Spatie\Permission\Models\Role;
 
 class MDLOrderController extends Controller
 {
-    /**
-     * Ambil client_id dari user login
-     */
     private function getClientId(Request $request)
     {
-        return $request->user()->client_id;
+        return optional($request->user())->client_id;
     }
 
-    /**
-     * POST /orders/mdl/checkout
-     *
-     * - Baca cart
-     * - Buat project
-     * - Insert project_items
-     * - Kosongkan cart
-     */
     public function checkout(Request $request)
     {
-        $user   = $request->user();
+        $user = $request->user();
+
+        if (!$user) {
+            return response()->json(['error' => 'User tidak terautentik'], 401);
+        }
+
         $userId = $user->id;
         $clientId = $this->getClientId($request);
 
         if (!$clientId) {
-            return response()->json(['error' => 'Client tidak ditemukan'], 400);
+            return response()->json(['error' => 'Client ID tidak ditemukan'], 400);
         }
 
-        // Ambil cart + detail MDL
+        // Ambil cart user
         $cart = DB::table('carts')
             ->join('mdl_items', 'carts.mdl_id', '=', 'mdl_items.id')
             ->where('carts.user_id', $userId)
@@ -58,58 +55,54 @@ class MDLOrderController extends Controller
             return response()->json(['error' => 'Keranjang kosong'], 400);
         }
 
-        // Nama ruangan (boleh dikirim dari FE, kalau tidak ada pakai ruang item pertama)
-        $namaRuang = $request->ruangan ?? $cart->first()->ruang ?? 'MDL';
-
-        // Hitung total
+        $namaRuang = $request->ruangan ?? $cart->first()->ruang ?? "MDL";
         $totalItems = $cart->sum('qty');
-        $totalPrice = $cart->sum(function ($row) {
-            return $row->qty * $row->harga;
-        });
+        $totalPrice = $cart->sum(fn($x) => $x->qty * $x->harga);
 
         DB::beginTransaction();
 
         try {
-            // 1. buat project dengan nama sementara
+            // 1. Buat project MDL
             $projectId = DB::table('projects')->insertGetId([
                 'name'        => $namaRuang,
-                'description' => 'Pesanan MDL (' . $totalItems . ' item)',
+                'description' => "Pesanan MDL ($totalItems item)",
                 'client_id'   => $clientId,
-                'status'      => 'mdl_waiting_marketing', // status awal
+                'status'      => 'Pending',
+                'order_type'  => 'mdl',
                 'created_at'  => now(),
                 'updated_at'  => now(),
             ]);
 
-            // 2. generate nama unik: Lobby-CL1-PR21
-            $projectName = $namaRuang . '-CL' . $clientId . '-PR' . $projectId;
+            // 2. Generate nama final
+            $generatedName = $namaRuang . '-CL' . $clientId . '-PR' . $projectId;
 
             DB::table('projects')->where('id', $projectId)->update([
-                'name'       => $projectName,
-                'updated_at' => now(),
+                'name'       => $generatedName,
+                'updated_at' => now()
             ]);
 
-            // 3. insert ke project_items
+            // 3. Insert item ke project_items
             foreach ($cart as $row) {
                 DB::table('project_items')->insert([
-                    'project_id'     => $projectId,
-                    'ruang'          => $row->ruang,
-                    'item'           => $row->item,
-                    'panjang'        => $row->panjang,
-                    'lebar'          => $row->lebar,
-                    'tinggi'         => $row->tinggi,
-                    'satuan'         => $row->satuan,
-                    'harga'          => $row->harga,
-                    'foto'           => $row->foto,
-                    'keterangan'     => 'Qty: ' . $row->qty, // karena tdk ada kolom qty
-                    'material_status'=> null,
-                    'divisi'         => null,
-                    'status'         => null,
-                    'created_at'     => now(),
-                    'updated_at'     => now(),
+                    'project_id'      => $projectId,
+                    'ruang'           => $row->ruang,
+                    'item'            => $row->item,
+                    'panjang'         => $row->panjang,
+                    'lebar'           => $row->lebar,
+                    'tinggi'          => $row->tinggi,
+                    'satuan'          => $row->satuan,
+                    'harga'           => $row->harga,
+                    'foto'            => $row->foto,
+                    'keterangan'      => "Qty: " . $row->qty,
+                    'material_status' => "waiting",
+                    'divisi'          => "DPSA",
+                    'status'          => null,
+                    'created_at'      => now(),
+                    'updated_at'      => now(),
                 ]);
             }
 
-            // 4. kosongkan cart
+            // 4. Kosongkan cart
             DB::table('carts')
                 ->where('user_id', $userId)
                 ->where('client_id', $clientId)
@@ -117,91 +110,40 @@ class MDLOrderController extends Controller
 
             DB::commit();
 
+            // Ambil project Eloquent untuk dikirim ke notifikasi
+            $project = Project::find($projectId);
+
+            // 5. KIRIM NOTIFIKASI KE MARKETING
+            // Role Marketing wajib ada di guard web
+            $marketingRole = Role::findByName('Marketing', 'web');
+            $marketingUsers = $marketingRole->users;
+
+            foreach ($marketingUsers as $marketing) {
+                $marketing->notify(new NewOrderNotification($project));
+            }
+
             return response()->json([
                 'message'      => 'Pesanan MDL berhasil dibuat',
                 'project_id'   => $projectId,
-                'project_name' => $projectName,
+                'project_name' => $generatedName,
                 'total_items'  => $totalItems,
                 'total_price'  => $totalPrice,
             ], 201);
+
         } catch (\Throwable $e) {
             DB::rollBack();
 
+            Log::error("MDL Checkout Error: " . $e->getMessage(), [
+                'user'   => $userId,
+                'client' => $clientId,
+                'file'   => $e->getFile(),
+                'line'   => $e->getLine()
+            ]);
+
             return response()->json([
-                'error'   => 'Gagal membuat pesanan',
-                'detail'  => $e->getMessage(),
+                'error'  => 'Gagal membuat pesanan',
+                'detail' => $e->getMessage(),
             ], 500);
         }
-    }
-
-    /**
-     * POST /orders/mdl/{project}/confirm
-     * (Untuk Marketing)
-     * Ubah status dari mdl_waiting_marketing → mdl_waiting_sph
-     */
-    public function confirm(Request $request, $projectId)
-    {
-        // optional: cek role marketing di middleware route
-        $project = Project::findOrFail($projectId);
-
-        if ($project->status !== 'mdl_waiting_marketing') {
-            return response()->json(['error' => 'Status project tidak valid untuk konfirmasi'], 400);
-        }
-
-        $project->status = 'mdl_waiting_sph';
-        $project->marketing_id = $request->user()->id; // marketing yang konfirmasi
-        $project->save();
-
-        return response()->json(['message' => 'Pesanan dikonfirmasi, menunggu upload SPH dari client']);
-    }
-
-    /**
-     * POST /orders/mdl/{project}/upload-sph
-     * (Untuk Client)
-     * Client upload file SPH → simpan di projects.file
-     */
-    public function uploadSPH(Request $request, $projectId)
-    {
-        $request->validate([
-            'sph' => 'required|file|mimes:pdf,jpg,jpeg,png|max:4096',
-        ]);
-
-        $project = Project::findOrFail($projectId);
-
-        if (!in_array($project->status, ['mdl_waiting_sph', 'mdl_sph_uploaded'])) {
-            return response()->json(['error' => 'Project belum pada tahap upload SPH'], 400);
-        }
-
-        // simpan ke storage/app/public/sph
-        $path = $request->file('sph')->store('sph', 'public');
-
-        $project->file   = $path;              // kolom file di tabel projects
-        $project->status = 'mdl_sph_uploaded'; // status baru
-        $project->save();
-
-        return response()->json([
-            'message' => 'SPH berhasil diupload',
-            'file'    => $path,
-        ]);
-    }
-
-    /**
-     * GET /orders/mdl/client
-     * (Untuk Client) – list project MDL miliknya
-     */
-    public function clientOrders(Request $request)
-    {
-        $clientId = $this->getClientId($request);
-
-        $projects = Project::where('client_id', $clientId)
-            ->whereIn('status', [
-                'mdl_waiting_marketing',
-                'mdl_waiting_sph',
-                'mdl_sph_uploaded',
-            ])
-            ->orderByDesc('created_at')
-            ->get();
-
-        return response()->json(['data' => $projects]);
     }
 }

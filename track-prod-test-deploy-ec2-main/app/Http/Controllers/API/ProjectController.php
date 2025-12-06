@@ -97,7 +97,7 @@ class ProjectController extends Controller
         $validatedData['marketing_id'] = auth()->id();
 
         // Status awal proyek
-        $validatedData['status'] = 'negotiation';
+        $validatedData['status'] = 'Pending';
 
         $project = Project::create($validatedData);
 

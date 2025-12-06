@@ -2,23 +2,17 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens; // Pastikan ini ada
-use Spatie\Permission\Traits\HasRoles; // <-- IMPORT TRAIT
+use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, HasRoles, HasFactory; // <-- TAMBAHKAN TRAIT DI SINI
+    use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
         'name',
         'email',
@@ -26,21 +20,11 @@ class User extends Authenticatable
         'client_id',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -49,33 +33,28 @@ class User extends Authenticatable
         ];
     }
 
-    // Relasi untuk user marketing
     public function marketingProjects(): HasMany
     {
         return $this->hasMany(Project::class, 'marketing_id');
     }
 
-    // Relasi untuk user studio
     public function studioDesigns(): HasMany
     {
         return $this->hasMany(Design::class, 'studio_id');
     }
 
-    // Relasi untuk user keuangan
     public function financeInvoices(): HasMany
     {
         return $this->hasMany(Invoice::class, 'finance_id');
     }
 
-    // Relasi untuk user PPIC
     public function ppicDeliveries(): HasMany
     {
         return $this->hasMany(Delivery::class, 'ppic_id');
     }
 
-    // Relasi untuk user Client
     public function client()
     {
-    return $this->belongsTo(Client::class);
+        return $this->belongsTo(Client::class);
     }
 }

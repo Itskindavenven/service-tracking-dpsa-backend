@@ -3,29 +3,49 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Models\Project;
 use Illuminate\Http\Request;
+use App\Models\Project;
 
 class ProjectApprovalController extends Controller
 {
-    public function approve(Request $request, $id)
+    /**
+     * Marketing konfirmasi project
+     * Semua project awalnya status = Pending
+     * 
+     * Custom Order  → Desain
+     * MDL           → Waiting SPH
+     */
+    public function confirm(Request $request, $projectId)
     {
-        $request->validate([
-            'sph_file' => 'required|file|mimes:pdf,jpg,png,jpeg|max:5000'
-        ]);
+        $project = Project::findOrFail($projectId);
 
-        $project = Project::findOrFail($id);
+        // Hanya status Pending yang boleh dikonfirmasi
+        if ($project->status !== 'Pending') {
+            return response()->json([
+                'error' => 'Project tidak berada pada status Pending.'
+            ], 400);
+        }
 
-        $path = $request->file('sph_file')->store('sph', 'public');
+        // Tentukan alur berdasarkan order_type
+        if ($project->order_type === 'custom') {
+            $project->status = 'Desain';                    // masuk proses desain
+        } elseif ($project->order_type === 'mdl') {
+            $project->status = 'Waiting SPH';               // client harus upload SPH
+        } else {
+            return response()->json([
+                'error' => 'order_type tidak valid pada project ini.'
+            ], 400);
+        }
 
-        $project->approval_status = 'approved';
-        $project->sph_file = $path;
-        $project->status = 'approved';
+        // Simpan informasi marketing yang mengonfirmasi
+        $project->marketing_id = $request->user()->id;
         $project->save();
 
         return response()->json([
-            'message' => 'SPH uploaded & project approved',
-            'data' => $project
-        ]);
+            'message' => 'Project berhasil dikonfirmasi.',
+            'project_id' => $project->id,
+            'next_status' => $project->status,
+            'order_type' => $project->order_type,
+        ], 200);
     }
 }
