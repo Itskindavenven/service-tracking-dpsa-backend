@@ -24,24 +24,20 @@ use App\Http\Controllers\API\WarehouseController;
 use App\Http\Controllers\API\PPICDokubahController;
 use App\Http\Controllers\API\CartController;
 
-
 // ======================================================
 // PUBLIC ROUTES
 // ======================================================
 Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login',    [AuthController::class, 'login']);
-
+Route::post('/login', [AuthController::class, 'login']);
 
 // ======================================================
 // PROTECTED ROUTES (require SANCTUM login)
 // ======================================================
 Route::middleware(['auth:sanctum'])->group(function () {
 
-    // Auth
+    // AUTH
     Route::post('/logout', [AuthController::class, 'logout']);
-    Route::get('/user', function (Request $request) {
-        return $request->user();
-    });
+    Route::get('/user', fn(Request $request) => $request->user());
 
     // ==================================================
     // PROJECT MASTER
@@ -49,69 +45,102 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::apiResource('projects', ProjectController::class);
 
     Route::prefix('projects')->group(function () {
-        Route::get('{project}/items',  [ProjectItemController::class, 'index']);
+        // Project Items
+        Route::get('{project}/items', [ProjectItemController::class, 'index']);
         Route::post('{project}/items', [ProjectItemController::class, 'store']);
+        Route::post('{project}/items/bulk', [ProjectItemController::class, 'bulkStore']);
+        Route::delete('/items/{item}', [ProjectItemController::class, 'destroy']);
 
+        // Project Actions
         Route::post('{project}/confirm-materials', [ProjectController::class, 'confirmMaterials']);
-        Route::post('{project}/pass-qc',           [ProjectController::class, 'passQualityControl']);
-
-        Route::post('{id}/approve',    [ProjectApprovalController::class, 'approve']);
+        Route::post('{project}/pass-qc', [ProjectController::class, 'passQualityControl']);
+        Route::post('{project}/confirm', [ProjectApprovalController::class, 'confirm']);
         Route::post('{project}/upload-spk', [ProjectSPKController::class, 'uploadSPK']);
+
+        // Project SPK & Quotation
+        Route::get('{project}/spk', [ProjectSPKController::class, 'show']);
+        Route::post('{project}/spk', [ProjectSPKController::class, 'uploadSPK']);
+        Route::get('{project}/sph', [\App\Http\Controllers\API\QuotationController::class, 'show']);
+        Route::post('{project}/sph', [\App\Http\Controllers\API\QuotationController::class, 'store']);
+
+        // Project Settings
+        Route::get('{project}/settings', [\App\Http\Controllers\API\ProjectSettingController::class, 'index']);
+        Route::post('{project}/settings', [\App\Http\Controllers\API\ProjectSettingController::class, 'sync']);
+
+        // Project Deliveries
+        Route::get('{project}/deliveries', [\App\Http\Controllers\API\ProjectDeliveryController::class, 'index']);
+        Route::post('{project}/deliveries', [\App\Http\Controllers\API\ProjectDeliveryController::class, 'sync']);
+
+        // Project Invoices & BAST
+        Route::get('{project}/invoices', [InvoiceController::class, 'index']);
+        Route::get('{project}/basts', [InvoiceController::class, 'indexBast']);
+        Route::post('{project}/basts', [InvoiceController::class, 'storeBast']);
+
+        // Gudang Barang Jadi
+        Route::get('{project}/gudang-jadi', [\App\Http\Controllers\API\GudangBarangJadiController::class, 'index']);
+
+        // Designs per Project
+        Route::get('{project}/designs', [DesignController::class, 'index']);
+        Route::post('{project}/designs', [DesignController::class, 'store']);
     });
 
     // ==================================================
     // DESIGN
     // ==================================================
-    Route::prefix('designs')->group(function () {
-        Route::post('projects/{project}', [DesignController::class, 'uploadInitialDesign']);
-        Route::get('my-tasks',            [DesignController::class, 'myTasks']);
-        Route::post('{design}/upload-final', [DesignController::class, 'uploadFinalDesign']);
-        Route::post('{design}/approve',      [DesignController::class, 'approveDesign']);
-        Route::post('{design}/request-revision', [DesignController::class, 'requestRevision']);
-        Route::post('revisions/{revision}/upload', [DesignRevisionController::class, 'uploadRevisedFile']);
-        Route::get('{design}', [DesignController::class, 'show']);
-    });
+    Route::post('designs/{design}/upload-final', [DesignController::class, 'uploadFinalDesign']);
+    Route::post('designs/{design}/approve', [DesignController::class, 'approveDesign']);
+    Route::post('designs/{design}/request-revision', [DesignController::class, 'requestRevision']);
+    Route::delete('designs/{design}', [DesignController::class, 'destroy']);
+    Route::post('revisions/{revision}/upload', [DesignRevisionController::class, 'uploadRevisedFile']);
+    Route::get('designs/my-tasks', [DesignController::class, 'myTasks']);
+    Route::get('designs/{design}', [DesignController::class, 'show']);
 
     // ==================================================
     // DELIVERY
     // ==================================================
     Route::apiResource('deliveries', DeliveryController::class)->only(['store']);
     Route::post('deliveries/{delivery}/upload-handover', [DeliveryController::class, 'uploadHandoverDocument']);
+    Route::post('deliveries/{id}/surat-jalan', [\App\Http\Controllers\API\ProjectDeliveryController::class, 'uploadSuratJalan']);
+    Route::post('deliveries/{id}/serah-terima', [\App\Http\Controllers\API\ProjectDeliveryController::class, 'uploadSerahTerima']);
 
     // ==================================================
     // INVOICE
     // ==================================================
     Route::apiResource('invoices', InvoiceController::class)->only(['store', 'show']);
     Route::post('invoices/{invoice}/upload-proof', [InvoiceController::class, 'uploadPaymentProof']);
-    Route::post('invoices/{invoice}/verify',       [InvoiceController::class, 'verifyPayment']);
+    Route::post('invoices/{invoice}/verify', [InvoiceController::class, 'verifyPayment']);
 
     // ==================================================
-    // CLIENT CRUD
+    // CLIENT
     // ==================================================
     Route::apiResource('clients', ClientController::class);
     Route::post('client-users', [ClientUserController::class, 'store']);
+    Route::middleware(['role:Client'])->get('/client/projects', [ProjectController::class, 'projectsByClient']);
 
     // ==================================================
-    // MDL KATALOG
+    // MDL KATALOG & ORDERS
     // ==================================================
     Route::prefix('mdl')->group(function () {
-        Route::get('/',           [MDLItemController::class, 'index']);
-        Route::post('/',          [MDLItemController::class, 'store']);
-        Route::post('/bulk',      [MDLItemController::class, 'bulkStore']);
+        Route::get('/', [MDLItemController::class, 'index']);
+        Route::post('/', [MDLItemController::class, 'store']);
+        Route::post('/bulk', [MDLItemController::class, 'bulkStore']);
         Route::post('/items/{id}/upload-photo', [MDLItemController::class, 'uploadPhoto']);
     });
 
-    // ==================================================
-    // CUSTOM ORDER
-    // ==================================================
+    Route::prefix('orders/mdl')->group(function () {
+        Route::post('/checkout', [MDLOrderController::class, 'checkout']);
+        Route::post('/{project}/upload-sph', [MDLOrderController::class, 'uploadSPH']);
+        Route::get('/client', [MDLOrderController::class, 'clientOrders']);
+    });
+
     Route::post('/orders/custom', [CustomOrderController::class, 'create']);
 
     // ==================================================
-    // PPIC + Warehouse
+    // PPIC & Warehouse
     // ==================================================
     Route::prefix('ppic')->group(function () {
-        Route::post('item/{id}/assign',     [PPICController::class, 'assignDivisi']);
-        Route::post('bulk-assign',          [PPICController::class, 'bulkAssignDivisi']);
+        Route::post('item/{id}/assign', [PPICController::class, 'assignDivisi']);
+        Route::post('bulk-assign', [PPICController::class, 'bulkAssignDivisi']);
         Route::post('dokubah/{project}/upload', [PPICDokubahController::class, 'uploadDokubah']);
         Route::get('dokubah/{project}/download', [PPICDokubahController::class, 'downloadDokubah']);
     });
@@ -129,20 +158,29 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::apiResource('users', \App\Http\Controllers\API\UserController::class);
 
     // ==================================================
-    // CLIENT PROJECT LIST
+    // NOTIFICATIONS
     // ==================================================
-    Route::middleware(['role:Client'])
-        ->get('/client/projects', [ProjectController::class, 'projectsByClient']);
+    Route::get('/notifications', fn(Request $request) => $request->user()->notifications);
+    Route::get('/notifications/unread', fn(Request $request) => $request->user()->unreadNotifications);
+    Route::post('/notifications/{id}/read', function (Request $request, $id) {
+        $n = $request->user()->notifications()->find($id);
+        if ($n) $n->markAsRead();
+        return response()->json(['message' => 'Notification marked as read']);
+    });
+    Route::post('/notifications/read-all', function (Request $request) {
+        $request->user()->unreadNotifications->markAsRead();
+        return response()->json(['message' => 'All notifications marked as read']);
+    });
 
     // ==================================================
-    // CART (Keranjang MDL)
+    // CART
     // ==================================================
     Route::prefix('cart')->group(function () {
-        Route::get('/',          [CartController::class, 'index']);
-        Route::post('/',         [CartController::class, 'add']);
+        Route::get('/', [CartController::class, 'index']);
+        Route::post('/', [CartController::class, 'add']);
         Route::patch('/items/{id}', [CartController::class, 'updateQty']);
         Route::delete('/items/{id}', [CartController::class, 'remove']);
-        Route::delete('/clear',     [CartController::class, 'clear']);
+        Route::delete('/clear', [CartController::class, 'clear']);
     });
 
     // ==================================================

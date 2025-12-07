@@ -18,6 +18,6 @@ class RoleSeeder extends Seeder
         Role::firstOrCreate(['name' => 'Keuangan']);
         Role::firstOrCreate(['name' => 'Quality Control']);
         Role::firstOrCreate(['name' => 'PPIC']);
-        Role::firstOrCreate(['name' => 'Client']); // <--- penting
+        Role::firstOrCreate(['name' => 'Client']);
     }
 }
