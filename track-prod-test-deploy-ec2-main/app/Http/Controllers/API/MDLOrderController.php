@@ -18,14 +18,6 @@ class MDLOrderController extends Controller
         return $request->user()->client_id;
     }
 
-    /**
-     * POST /orders/mdl/checkout
-     *
-     * - Baca cart
-     * - Buat project
-     * - Insert project_items
-     * - Kosongkan cart
-     */
     public function checkout(Request $request)
     {
         $user   = $request->user();
@@ -58,7 +50,6 @@ class MDLOrderController extends Controller
             return response()->json(['error' => 'Keranjang kosong'], 400);
         }
 
-        // Nama ruangan (boleh dikirim dari FE, kalau tidak ada pakai ruang item pertama)
         $namaRuang = $request->ruangan ?? $cart->first()->ruang ?? 'MDL';
 
         // Hitung total
@@ -80,7 +71,7 @@ class MDLOrderController extends Controller
                 'updated_at'  => now(),
             ]);
 
-            // 2. generate nama unik: Lobby-CL1-PR21
+            // 2. generate nama unik
             $projectName = $namaRuang . '-CL' . $clientId . '-PR' . $projectId;
 
             DB::table('projects')->where('id', $projectId)->update([
@@ -100,7 +91,7 @@ class MDLOrderController extends Controller
                     'satuan'         => $row->satuan,
                     'harga'          => $row->harga,
                     'foto'           => $row->foto,
-                    'keterangan'     => 'Qty: ' . $row->qty, // karena tdk ada kolom qty
+                    'keterangan'     => 'Qty: ' . $row->qty,
                     'material_status'=> null,
                     'divisi'         => null,
                     'status'         => null,
@@ -134,14 +125,8 @@ class MDLOrderController extends Controller
         }
     }
 
-    /**
-     * POST /orders/mdl/{project}/confirm
-     * (Untuk Marketing)
-     * Ubah status dari mdl_waiting_marketing → mdl_waiting_sph
-     */
     public function confirm(Request $request, $projectId)
     {
-        // optional: cek role marketing di middleware route
         $project = Project::findOrFail($projectId);
 
         if ($project->status !== 'mdl_waiting_marketing') {
@@ -149,17 +134,12 @@ class MDLOrderController extends Controller
         }
 
         $project->status = 'mdl_waiting_sph';
-        $project->marketing_id = $request->user()->id; // marketing yang konfirmasi
+        $project->marketing_id = $request->user()->id;
         $project->save();
 
         return response()->json(['message' => 'Pesanan dikonfirmasi, menunggu upload SPH dari client']);
     }
 
-    /**
-     * POST /orders/mdl/{project}/upload-sph
-     * (Untuk Client)
-     * Client upload file SPH → simpan di projects.file
-     */
     public function uploadSPH(Request $request, $projectId)
     {
         $request->validate([
@@ -175,8 +155,8 @@ class MDLOrderController extends Controller
         // simpan ke storage/app/public/sph
         $path = $request->file('sph')->store('sph', 'public');
 
-        $project->file   = $path;              // kolom file di tabel projects
-        $project->status = 'mdl_sph_uploaded'; // status baru
+        $project->file   = $path;              
+        $project->status = 'mdl_sph_uploaded';
         $project->save();
 
         return response()->json([

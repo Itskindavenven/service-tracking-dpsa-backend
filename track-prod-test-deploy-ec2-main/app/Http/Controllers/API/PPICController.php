@@ -8,17 +8,17 @@ use Illuminate\Http\Request;
 
 class PPICController extends Controller
 {
-    // Menetapkan divisi untuk 1 item
+    // Assign Divisi per Item
     public function assignDivisi(Request $request, $itemId)
     {
         $request->validate([
-            'divisi' => 'required|in:KJAS,KPSA,SMB,ASD,UISA,SDB,DPSA,Supplier'
+            'divisi' => 'required|string|max:50' // Sesuaikan jika pakai enum
         ]);
 
         $item = ProjectItem::findOrFail($itemId);
-
+        
         $item->update([
-            'divisi' => $request->divisi,
+            'divisi' => $request->divisi
         ]);
 
         return response()->json([
@@ -27,11 +27,12 @@ class PPICController extends Controller
         ]);
     }
 
-    // Menetapkan divisi untuk multiple items
     public function bulkAssignDivisi(Request $request)
     {
         $request->validate([
-            'assignments' => 'required|array'
+            'assignments' => 'required|array',
+            'assignments.*.item_id' => 'required|exists:project_items,id',
+            'assignments.*.divisi' => 'required|string'
         ]);
 
         foreach ($request->assignments as $assign) {
@@ -39,8 +40,6 @@ class PPICController extends Controller
                 ->update(['divisi' => $assign['divisi']]);
         }
 
-        return response()->json([
-            'message' => 'Divisi berhasil ditetapkan untuk banyak item.'
-        ]);
+        return response()->json(['message' => 'Semua divisi berhasil disimpan.']);
     }
 }

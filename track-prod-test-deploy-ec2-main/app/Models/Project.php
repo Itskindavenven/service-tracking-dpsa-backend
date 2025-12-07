@@ -12,7 +12,7 @@ class Project extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id'];
+    protected $guarded = [];
 
     // Satu Project dimiliki oleh satu Client
     public function client(): BelongsTo

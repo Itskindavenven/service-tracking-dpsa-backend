@@ -105,6 +105,38 @@ class ProjectItemController extends Controller
             ], 500);
         }
     }
+    public function update(Request $request, $id)
+    {
+        // Kita terima ID biasa, lalu cari manual agar lebih aman
+        $projectItem = ProjectItem::findOrFail($id);
+
+        $request->validate([
+            'progress' => 'sometimes|integer|min:0|max:100',
+            'status'   => 'sometimes|string'
+        ]);
+
+        $data = $request->only(['progress', 'status']);
+
+        // Logika Otomatis Status
+        if ($request->has('progress')) {
+            $progress = (int) $request->progress;
+            
+            if ($progress == 100) {
+                $data['status'] = 'production_done';
+            } elseif ($progress > 0) {
+                $data['status'] = 'production_process';
+            } else {
+                $data['status'] = 'production_pending';
+            }
+        }
+
+        $projectItem->update($data);
+
+        return response()->json([
+            'message' => 'Progress berhasil diupdate', 
+            'data' => $projectItem
+        ]);
+    }
 
     public function destroy($id)
     {

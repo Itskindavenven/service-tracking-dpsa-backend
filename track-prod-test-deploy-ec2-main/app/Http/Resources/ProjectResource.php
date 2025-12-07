@@ -26,13 +26,13 @@ class ProjectResource extends JsonResource
             'name' => $this->name,
             'status' => $this->status,
             'deadline' => $deadline,
+            'design_progress' => $this->design_progress ?? 0,
             'client' => $this->whenLoaded('client', function () {
                 return [
                     'id' => $this->client->id ?? null,
                     'name' => $this->client->name ?? null,
                 ];
             }),
-            // tambahkan field lain yang diperlukan...
         ];
     }
 }

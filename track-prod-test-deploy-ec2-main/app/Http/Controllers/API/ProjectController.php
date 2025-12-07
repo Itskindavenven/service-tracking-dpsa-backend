@@ -208,5 +208,17 @@ class ProjectController extends Controller
         ]);
     }
 
+    public function updateDesignProgress(Request $request, $id)
+    {
+        $request->validate([
+            'progress' => 'required|integer|min:0|max:100'
+        ]);
+
+        $project = Project::findOrFail($id);
+        $project->update(['design_progress' => $request->progress]);
+
+        return response()->json(['message' => 'Progress desain disimpan', 'progress' => $project->design_progress]);
+    }
+
 
 }

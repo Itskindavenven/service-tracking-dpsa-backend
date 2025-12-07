@@ -5,11 +5,11 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreDeliveryRequest;
 use App\Http\Resources\DeliveryResource;
-use App\Models\Delivery; // <-- Pastikan ada
-use Illuminate\Http\Request; // <-- Pastikan ada
-use Illuminate\Support\Facades\Gate; // <-- Pastikan ada
-use Illuminate\Support\Facades\Storage; // <-- Pastikan ada
-use Illuminate\Support\Facades\Validator; // <-- Pastikan ada
+use App\Models\Delivery;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 
 class DeliveryController extends Controller
 {

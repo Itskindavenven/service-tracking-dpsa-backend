@@ -26,7 +26,7 @@ class UserController extends Controller
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
             'password' => 'required|string|min:6',
-            'role'     => 'required|string|exists:roles,name', // Pastikan role ada di database
+            'role'     => 'required|string|exists:roles,name',
         ]);
 
         $user = User::create([

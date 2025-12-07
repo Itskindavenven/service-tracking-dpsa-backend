@@ -167,6 +167,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     
     // 4. Approve Desain (Opsional)
     Route::post('/designs/{design}/approve', [DesignController::class, 'approve']);
+    Route::post('/projects/{id}/design-progress', [\App\Http\Controllers\API\ProjectController::class, 'updateDesignProgress']);
 
     // ==========================================
     // FURNITURE LIST ROUTES
@@ -175,7 +176,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // 1. Ambil List Item
     Route::get('/projects/{project}/items', [ProjectItemController::class, 'index']);
     
-    // 2. Simpan Banyak Item (Bulk) - 👇 INI YANG HILANG/BELUM ADA
+    // 2. Simpan Banyak Item (Bulk) 
     Route::post('/projects/{project}/items/bulk', [ProjectItemController::class, 'bulkStore']);
     
     // 3. Hapus Item
@@ -195,7 +196,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // 3. Route untuk upload BAST (Method storeBast ada di controller tapi routenya belum ada)
     Route::post('/projects/{project}/basts', [InvoiceController::class, 'storeBast']);
 
-    // ... route lain ...
     
     // Route resource invoice yang lama tetap biarkan (untuk store & show detail)
     Route::apiResource('invoices', InvoiceController::class)->only(['store', 'show']);
@@ -247,5 +247,30 @@ Route::middleware(['auth:sanctum'])->group(function () {
     
     // 2. Upload SPK (Update project)
     Route::post('/projects/{project}/spk', [\App\Http\Controllers\API\ProjectSPKController::class, 'uploadSPK']);
+
+
+    // DOKUBAH ROUTES
+    // 1. Ambil Data (Show)
+    Route::get('ppic/dokubah/{project}', [\App\Http\Controllers\API\PPICDokubahController::class, 'show']);
+    
+    // 2. Upload
+    Route::post('ppic/dokubah/{project}/upload', [\App\Http\Controllers\API\PPICDokubahController::class, 'uploadDokubah']);
+
+
+    // ==================================================
+    // GUDANG BAHAN (WAREHOUSE MATERIAL)
+    // ==================================================
+    // 1. Ambil Item DPSA
+    Route::get('/projects/{project}/warehouse-items', [\App\Http\Controllers\API\WarehouseController::class, 'index']);
+    
+    // 2. Update Status Bahan (Sudah ada, sesuaikan jika perlu)
+    Route::post('/warehouse/item/{id}/material-status', [\App\Http\Controllers\API\WarehouseController::class, 'updateMaterialStatus']);
+
+
+    // ==================================================
+    // PRODUKSI (PROJECT ITEMS UPDATE)
+    // ==================================================
+    // Route untuk update progress per item (Slider)
+    Route::patch('/project-items/{projectItem}', [\App\Http\Controllers\API\ProjectItemController::class, 'update']);
 
 });
