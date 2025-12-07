@@ -64,7 +64,6 @@ class MDLItemController extends Controller
             
             foreach ($request->items as $item) {
                 MDLItem::create([
-                    // KIRI (Database Huruf Besar) => KANAN (Input React Huruf Kecil)
                     'Ruang'      => $item['ruang'],
                     'Item'       => $item['item'],
                     'Panjang'    => $item['panjang'] ?? 0,
@@ -73,8 +72,6 @@ class MDLItemController extends Controller
                     'Satuan'     => $item['satuan'] ?? '-',
                     'Harga'      => $item['harga'] ?? 0,
                     'Keterangan' => $item['keterangan'] ?? '-',
-                    
-                    // Kolom Wajib Lainnya
                     'type'       => 'mdl', 
                     'Foto'       => null, 
                 ]);
@@ -88,7 +85,6 @@ class MDLItemController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            // Tampilkan error asli untuk debugging
             return response()->json([
                 'message' => 'Server Error: ' . $e->getMessage()
             ], 500);
@@ -121,7 +117,7 @@ class MDLItemController extends Controller
         ]);
     }
 
-    // Import Excel (Legacy/Opsional)
+    // Import Excel
     public function importExcel(Request $request)
     {
         $request->validate(['file' => 'required|mimes:xlsx,xls']);

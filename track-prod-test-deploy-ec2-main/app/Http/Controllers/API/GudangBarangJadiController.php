@@ -16,7 +16,6 @@ class GudangBarangJadiController extends Controller
             ->get()
             ->map(function($item) {
                 // Hitung estimasi barang yang SEHARUSNYA masuk berdasarkan progress produksi
-                // Asumsi: Jika progress 100%, maka seluruh jumlah barang (quantity) siap masuk
                 $item->estimasi_siap = ($item->progress >= 100) ? $item->jumlah : 0;
                 return $item;
             });
@@ -28,10 +27,6 @@ class GudangBarangJadiController extends Controller
     public function terimaBarang(Request $request, $id)
     {
         $item = ProjectItem::findOrFail($id);
-        
-        // Logika: Barang masuk gudang = Total jumlah item (jika produksi selesai)
-        // Atau bisa input partial jika mau lebih kompleks. 
-        // Di sini kita buat simpel: Terima semua yang sudah diproduksi.
         
         $item->update([
             'stok_gudang' => $item->jumlah, // Asumsi semua hasil produksi masuk

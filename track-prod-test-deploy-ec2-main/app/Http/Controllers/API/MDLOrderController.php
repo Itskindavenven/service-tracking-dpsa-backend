@@ -55,7 +55,10 @@ class MDLOrderController extends Controller
             return response()->json(['error' => 'Keranjang kosong'], 400);
         }
 
-        $namaRuang = $request->ruangan ?? $cart->first()->ruang ?? "MDL";
+        // Resolusi 1: Menggunakan single quote (standar)
+        $namaRuang = $request->ruangan ?? $cart->first()->ruang ?? 'MDL';
+
+        // Hitung total
         $totalItems = $cart->sum('qty');
         $totalPrice = $cart->sum(fn($x) => $x->qty * $x->harga);
 
@@ -73,7 +76,7 @@ class MDLOrderController extends Controller
                 'updated_at'  => now(),
             ]);
 
-            // 2. Generate nama final
+            // Resolusi 2: Gunakan $generatedName karena dipakai di return response di bawah
             $generatedName = $namaRuang . '-CL' . $clientId . '-PR' . $projectId;
 
             DB::table('projects')->where('id', $projectId)->update([
@@ -83,6 +86,7 @@ class MDLOrderController extends Controller
 
             // 3. Insert item ke project_items
             foreach ($cart as $row) {
+                // Resolusi 3: Menggunakan logic dari Incoming (waiting & DPSA) agar workflow berjalan
                 DB::table('project_items')->insert([
                     'project_id'      => $projectId,
                     'ruang'           => $row->ruang,
@@ -94,8 +98,8 @@ class MDLOrderController extends Controller
                     'harga'           => $row->harga,
                     'foto'            => $row->foto,
                     'keterangan'      => "Qty: " . $row->qty,
-                    'material_status' => "waiting",
-                    'divisi'          => "DPSA",
+                    'material_status' => 'waiting', // Set default waiting
+                    'divisi'          => 'DPSA',    // Set default DPSA
                     'status'          => null,
                     'created_at'      => now(),
                     'updated_at'      => now(),
@@ -145,5 +149,66 @@ class MDLOrderController extends Controller
                 'detail' => $e->getMessage(),
             ], 500);
         }
+    }
+
+    // Resolusi 4: Mempertahankan method-method tambahan dari HEAD
+    public function confirm(Request $request, $projectId)
+    {
+        $project = Project::findOrFail($projectId);
+
+        if ($project->status !== 'mdl_waiting_marketing') {
+            return response()->json(['error' => 'Status project tidak valid untuk konfirmasi'], 400);
+        }
+
+        $project->status = 'mdl_waiting_sph';
+        $project->marketing_id = $request->user()->id;
+        $project->save();
+
+        return response()->json(['message' => 'Pesanan dikonfirmasi, menunggu upload SPH dari client']);
+    }
+
+    public function uploadSPH(Request $request, $projectId)
+    {
+        $request->validate([
+            'sph' => 'required|file|mimes:pdf,jpg,jpeg,png|max:4096',
+        ]);
+
+        $project = Project::findOrFail($projectId);
+
+        if (!in_array($project->status, ['mdl_waiting_sph', 'mdl_sph_uploaded'])) {
+            return response()->json(['error' => 'Project belum pada tahap upload SPH'], 400);
+        }
+
+        // simpan ke storage/app/public/sph
+        $path = $request->file('sph')->store('sph', 'public');
+
+        $project->file   = $path;              
+        $project->status = 'mdl_sph_uploaded';
+        $project->save();
+
+        return response()->json([
+            'message' => 'SPH berhasil diupload',
+            'file'    => $path,
+        ]);
+    }
+
+    /**
+     * GET /orders/mdl/client
+     * (Untuk Client) – list project MDL miliknya
+     */
+    public function clientOrders(Request $request)
+    {
+        $clientId = $this->getClientId($request);
+
+        $projects = Project::where('client_id', $clientId)
+            ->whereIn('status', [
+                'mdl_waiting_marketing',
+                'mdl_waiting_sph',
+                'mdl_sph_uploaded',
+            ])
+            ->orderByDesc('created_at')
+            ->get();
+
+        return response()->json(['data' => $projects]);
     }
 }

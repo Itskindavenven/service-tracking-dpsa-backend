@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\DB;
 
 class InvoiceController extends Controller
 {
-    // --- INVOICE SECTION (TIDAK ADA PERUBAHAN) ---
 
     public function index($projectId)
     {
@@ -36,7 +35,7 @@ class InvoiceController extends Controller
                 'amount' => $request->amount,
                 'due_date' => $request->due_date,
                 'status' => 'unpaid',
-                'description' => $request->termin, 
+                // 'description' => $request->termin, 
             ]);
 
             return response()->json(['message' => 'Invoice berhasil dibuat', 'data' => $invoice], 201);
@@ -75,11 +74,9 @@ class InvoiceController extends Controller
         return response()->json(['message' => 'Pembayaran diverifikasi']);
     }
 
-    // --- BAST SECTION (PERBAIKAN DISINI) ---
 
     public function indexBast($projectId)
     {
-        // FIX: Ubah 'project_basts' menjadi 'basts'
         $basts = DB::table('basts')->where('project_id', $projectId)->get();
         
         $data = $basts->map(function($bast) {
@@ -101,7 +98,6 @@ class InvoiceController extends Controller
         try {
             $path = $request->file('file')->store('basts/' . $projectId, 'public');
 
-            // FIX: Ubah 'project_basts' menjadi 'basts'
             DB::table('basts')->insert([
                 'project_id' => $projectId,
                 'no_surat' => $request->no_surat,

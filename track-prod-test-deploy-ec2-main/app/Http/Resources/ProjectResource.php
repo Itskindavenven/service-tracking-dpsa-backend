@@ -20,26 +20,29 @@ class ProjectResource extends JsonResource
         }
 
         return [
-            'id'           => $this->id,
-            'name'         => $this->name,
-            'description'  => $this->description,
-            'status'       => $this->status,
 
-            // FIELD PENTING YANG HILANG
-            'order_type'   => $this->order_type,
-            'progress'     => $this->progress,
+            // Field dasar
+            'id'            => $this->id,
+            'name'          => $this->name,
+            'description'   => $this->description,
+            'status'        => $this->status,
 
-            // DEADLINE HANDLING
-            'deadline'     => $deadline,
-            'due_date'     => $this->due_date,
+            // Tambahan dari HEAD
+            'order_type'    => $this->order_type,
+            'progress'      => $this->progress,
 
-            // FILE (untuk custom order)
-            'file'         => $this->file,
-            'file_url'     => $this->file 
-                                ? asset('storage/' . $this->file) 
-                                : null,
+            // Tambahan dari branch lain
+            'design_progress' => $this->design_progress ?? 0,
 
-            // RELASI CLIENT
+            // Deadline
+            'deadline'      => $deadline,
+            'due_date'      => $this->due_date,
+
+            // File custom order
+            'file'          => $this->file,
+            'file_url'      => $this->file ? asset('storage/' . $this->file) : null,
+
+            // Relasi Client
             'client' => $this->whenLoaded('client', function () {
                 return [
                     'id'   => $this->client->id ?? null,
@@ -47,7 +50,7 @@ class ProjectResource extends JsonResource
                 ];
             }),
 
-            // RELASI MARKETING
+            // Relasi Marketing
             'marketing' => $this->whenLoaded('marketing', function () {
                 return [
                     'id'   => $this->marketing->id ?? null,
@@ -55,7 +58,7 @@ class ProjectResource extends JsonResource
                 ];
             }),
 
-            // RELASI ITEMS (khusus MDL)
+            // Relasi Items (MDL)
             'items' => $this->whenLoaded('items', function () {
                 return $this->items->map(function ($item) {
                     return [
@@ -67,7 +70,7 @@ class ProjectResource extends JsonResource
                 });
             }),
 
-            // RELASI INVOICES
+            // Relasi Invoices
             'invoices' => $this->whenLoaded('invoices'),
         ];
     }

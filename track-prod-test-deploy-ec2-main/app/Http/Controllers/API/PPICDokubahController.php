@@ -9,50 +9,51 @@ use Illuminate\Support\Facades\Storage;
 
 class PPICDokubahController extends Controller
 {
-    /**
-     * PPIC upload dokubah (pertama kali atau revisi).
-     */
+    // Ambil Data Dokubah (Status & File)
+    public function show($projectId)
+    {
+        $project = Project::findOrFail($projectId);
+        
+        return response()->json([
+            'data' => [
+                'dokubah_status' => $project->dokubah_status ?? 'not_uploaded',
+                'file_url' => $project->dokubah_file 
+                    ? asset('storage/' . $project->dokubah_file) 
+                    : null
+            ]
+        ]);
+    }
+
+    // Upload Dokubah
     public function uploadDokubah(Request $request, Project $project)
     {
-        // Validasi
         $request->validate([
-            'dokubah_file' => 'required|file|mimes:pdf,doc,docx,xlsx,xls|max:15000'
+            'dokubah_file' => 'required|file|mimes:pdf,doc,docx,xlsx,xls,jpg,png|max:15360' // Max 15MB
         ]);
 
-        // Upload ke S3
-        $file = $request->file('dokubah_file');
-        $path = $file->store('dokubah', 's3');
-        Storage::disk('s3')->setVisibility($path, 'public');
-        $url = Storage::disk('s3')->url($path);
+        // Hapus file lama jika ada
+        if ($project->dokubah_file && Storage::disk('public')->exists($project->dokubah_file)) {
+            Storage::disk('public')->delete($project->dokubah_file);
+        }
+
+        // Upload ke 'public/dokubah'
+        $path = $request->file('dokubah_file')->store('dokubah', 'public');
+        $url = asset('storage/' . $path);
 
         // Tentukan status
-        $status = $project->dokubah_status === 'not_uploaded'
-            ? 'uploaded'
-            : 'revised';
+        $status = ($project->dokubah_status === 'not_uploaded') ? 'uploaded' : 'revised';
 
-        // Update project
         $project->update([
-            'dokubah_file' => $url,
+            'dokubah_file' => $path,
             'dokubah_status' => $status,
         ]);
 
         return response()->json([
             'message' => 'Dokubah berhasil diupload.',
-            'data' => $project
-        ]);
-    }
-
-    /**
-     * Download dokubah (client, gudang, ppic, marketing semua boleh melihat)
-     */
-    public function downloadDokubah(Project $project)
-    {
-        if (!$project->dokubah_file) {
-            return response()->json(['message' => 'Belum ada dokubah'], 404);
-        }
-
-        return response()->json([
-            'file_url' => $project->dokubah_file
+            'data' => [
+                'dokubah_status' => $status,
+                'file_url' => asset('storage/' . $path)
+            ]
         ]);
     }
 }
