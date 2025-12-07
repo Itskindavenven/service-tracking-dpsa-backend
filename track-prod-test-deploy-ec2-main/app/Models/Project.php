@@ -63,6 +63,6 @@ class Project extends Model
     }
 
     protected $casts = [
-        'dateline' => 'date',
+        'deadline' => 'date',
     ];
 }
