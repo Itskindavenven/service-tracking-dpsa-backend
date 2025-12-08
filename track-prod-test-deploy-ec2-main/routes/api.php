@@ -311,4 +311,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // Route untuk update progress per item (Slider)
     Route::patch('/project-items/{projectItem}', [\App\Http\Controllers\API\ProjectItemController::class, 'update']);
 
+    Route::post('/projects/{id}/sync-progress', [App\Http\Controllers\API\ProjectController::class, 'syncProgress']);
+
 });

@@ -12,24 +12,26 @@ use App\Imports\MDLImport;
 
 class MDLItemController extends Controller
 {
+    // PENTING: JANGAN GUNAKAN TRAIT 'RecalculateProjectProgress' DI SINI!
+    // MDLItem adalah data master, tidak punya progress project.
+
     // AMBIL DATA
     public function index()
     {
-        // Mengembalikan semua data urut terbaru
+        // Kembalikan data dalam format JSON standar
+        // Menggunakan latest() agar data terbaru muncul di atas
         return response()->json(MDLItem::latest()->get());
     }
 
     // SIMPAN SATU (Manual)
     public function store(Request $request)
     {
-        // Validasi input lowercase
         $request->validate([
             'ruang'     => 'required|string',
             'item'      => 'required|string',
             'harga'     => 'nullable|numeric',
         ]);
 
-        // Mapping ke Kolom Database (Huruf Besar)
         $mdl = MDLItem::create([
             'Ruang'      => $request->ruang,
             'Item'       => $request->item,
@@ -39,7 +41,7 @@ class MDLItemController extends Controller
             'Satuan'     => $request->satuan ?? '-',
             'Harga'      => $request->harga ?? 0,
             'Keterangan' => $request->keterangan ?? '-',
-            'type'       => 'mdl', // Default value
+            'type'       => 'mdl', 
             'Foto'       => null,
         ]);
 
@@ -52,10 +54,9 @@ class MDLItemController extends Controller
     // SIMPAN BANYAK (BULK DARI EXCEL)
     public function bulkStore(Request $request)
     {
-        // 1. Validasi Input (Pastikan keys sesuai dengan yang dikirim React)
         $request->validate([
             'items' => 'required|array',
-            'items.*.ruang' => 'required', // Boleh string atau numeric
+            'items.*.ruang' => 'required',
             'items.*.item'  => 'required',
         ]);
 
@@ -106,7 +107,6 @@ class MDLItemController extends Controller
 
         $path = $request->file('foto')->store('mdl', 'public');
 
-        // Pastikan update ke kolom 'Foto' (Huruf Besar)
         $item->Foto = $path;
         $item->save();
 
@@ -115,13 +115,5 @@ class MDLItemController extends Controller
             'foto_url' => asset('storage/'.$path),
             'data' => $item
         ]);
-    }
-
-    // Import Excel
-    public function importExcel(Request $request)
-    {
-        $request->validate(['file' => 'required|mimes:xlsx,xls']);
-        Excel::import(new MDLImport, $request->file('file'));
-        return response()->json(['message' => 'Import success'], 200);
     }
 }

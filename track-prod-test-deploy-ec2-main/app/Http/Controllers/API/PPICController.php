@@ -5,26 +5,23 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Models\ProjectItem;
 use Illuminate\Http\Request;
+use App\Traits\RecalculateProjectProgress;
+use Illuminate\Support\Facades\Log;
 
 class PPICController extends Controller
 {
-    // Assign Divisi per Item
+    use RecalculateProjectProgress;
+
     public function assignDivisi(Request $request, $itemId)
     {
-        $request->validate([
-            'divisi' => 'required|string|max:50' // Sesuaikan jika pakai enum
-        ]);
+        $request->validate(['divisi' => 'required|string|max:50']);
 
         $item = ProjectItem::findOrFail($itemId);
-        
-        $item->update([
-            'divisi' => $request->divisi
-        ]);
+        $item->update(['divisi' => $request->divisi]);
 
-        return response()->json([
-            'message' => 'Divisi berhasil ditetapkan.',
-            'item' => $item
-        ]);
+        try { $this->recalculateProgress($item->project_id); } catch (\Throwable $e) { Log::warning("recalc after assignDivisi failed: ".$e->getMessage()); }
+
+        return response()->json(['message' => 'Divisi berhasil ditetapkan.', 'item' => $item]);
     }
 
     public function bulkAssignDivisi(Request $request)
@@ -35,9 +32,17 @@ class PPICController extends Controller
             'assignments.*.divisi' => 'required|string'
         ]);
 
+        $projectId = null;
         foreach ($request->assignments as $assign) {
-            ProjectItem::where('id', $assign['item_id'])
-                ->update(['divisi' => $assign['divisi']]);
+            $item = ProjectItem::find($assign['item_id']);
+            if ($item) {
+                $item->update(['divisi' => $assign['divisi']]);
+                $projectId = $item->project_id;
+            }
+        }
+
+        if ($projectId) {
+            try { $this->recalculateProgress($projectId); } catch (\Throwable $e) { Log::warning("recalc after bulkAssign failed: ".$e->getMessage()); }
         }
 
         return response()->json(['message' => 'Semua divisi berhasil disimpan.']);
