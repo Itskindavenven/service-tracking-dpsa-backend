@@ -1,0 +1,864 @@
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                    0.32s  
+
+   FAIL  Tests\Feature\AuthTest
+  ⨯ user can register
+  ⨯ user can login
+  ⨯ user can logout
+
+   FAIL  Tests\Feature\DeliveryFlowTest
+  ⨯ qc can pass project
+  ⨯ logistics can upload surat jalan
+  ⨯ logistics can upload bast
+
+   FAIL  Tests\Feature\DesignFlowTest
+  ⨯ marketing can upload initial design
+  ⨯ studio can view tasks
+  ⨯ studio can upload final design
+  ⨯ marketing can approve design
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response                        1.04s  
+
+   FAIL  Tests\Feature\FinanceFlowTest
+  ⨯ finance can create invoice
+  ⨯ client can upload payment proof
+  ⨯ finance can verify payment
+
+   FAIL  Tests\Feature\MasterDataTest
+  ⨯ admin can create user
+  ⨯ admin can view users
+  ⨯ marketing can list clients
+  ⨯ can list mdl catalogs
+
+   FAIL  Tests\Feature\ProductionFlowTest
+  ⨯ ppic can assign division
+  ⨯ warehouse can update material status
+  ⨯ production can update progress
+
+   FAIL  Tests\Feature\ProjectInitiationTest
+  ⨯ marketing can login
+  ⨯ marketing can create client
+  ⨯ marketing can create project
+  ⨯ marketing can add items to project
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AuthTest > user can register          QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AuthTest > user can login             QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AuthTest > user can logout            QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\DeliveryFlowTest > qc can pass proj…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\DeliveryFlowTest > logistics can up…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\DeliveryFlowTest > logistics can up…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\DesignFlowTest > marketing can uplo…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\DesignFlowTest > studio can view ta…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\DesignFlowTest > studio can upload…   QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\DesignFlowTest > marketing can appr…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FinanceFlowTest > finance can creat…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FinanceFlowTest > client can upload…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FinanceFlowTest > finance can verif…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\MasterDataTest > admin can create u…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\MasterDataTest > admin can view use…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\MasterDataTest > marketing can list…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\MasterDataTest > can list mdl catal…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProductionFlowTest > ppic can assig…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProductionFlowTest > warehouse can…   QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProductionFlowTest > production can…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProjectInitiationTest > marketing c…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProjectInitiationTest > marketing c…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProjectInitiationTest > marketing c…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProjectInitiationTest > marketing c…  QueryException   
+  SQLSTATE[HY000]: General error: 1 near "MODIFY": syntax error (Connection: sqlite, SQL: 
+            ALTER TABLE projects 
+            MODIFY status ENUM(
+                'Desain',
+                'Revisi Desain',
+                'Waiting List Furniture',
+                'Pending',
+                'Waiting SPH',
+                'Waiting SPK',
+                'Waiting Pembagian Kerja Divisi',
+                'Waiting Dokubah',
+                'Produksi',
+                'Pengiriman',
+                'Setting',
+                'Completed'
+            ) NOT NULL DEFAULT 'Pending';
+        )
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+8 vendor frames [22m
+  9   database/migrations/2025_12_05_064651_update_project_status_to_mdl_flow.php:12
+
+
+  Tests:    24 failed, 2 passed (2 assertions)
+  Duration: 30.79s
+
