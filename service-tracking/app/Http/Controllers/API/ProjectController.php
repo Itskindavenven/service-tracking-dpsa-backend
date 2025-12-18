@@ -11,12 +11,13 @@ use App\Http\Requests\UpdateProjectRequest;
 use App\Http\Resources\ProjectResource;
 // 👇 IMPORT TRAIT
 use App\Traits\RecalculateProjectProgress;
+use Illuminate\Support\Facades\Cache;
 
 class ProjectController extends Controller
 {
     use RecalculateProjectProgress;
 
-    use Illuminate\Support\Facades\Cache; // Added Cache Facade
+
 
     public function index(Request $request)
     {
