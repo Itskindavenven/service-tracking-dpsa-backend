@@ -39,47 +39,51 @@ class DesignController extends Controller
         // 1. Validasi
         $request->validate([
             'title' => 'required|string|max:255',
-            // Pastikan max size cukup besar (10MB = 10240KB)
-            'file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240', 
+            'file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240',
             'type' => 'required|string',
         ]);
 
         try {
             $project = Project::findOrFail($projectId);
 
-            // 2. Upload File
+            // 2. Upload File Sementara (Fast)
             if (!$request->hasFile('file')) {
                 return response()->json(['message' => 'File tidak ditemukan.'], 422);
             }
 
             $file = $request->file('file');
-            // Simpan di folder: public/designs/{project_id}
-            $path = $file->store("designs/{$projectId}", 'public');
+            // Store in 'temp' folder first
+            $tempPath = $file->store("temp/designs/{$projectId}", 'public');
+            // Define final path for the job to move it to
+            $finalPath = "designs/{$projectId}/" . $file->hashName();
 
-            if (!$path) {
-                throw new \Exception("Gagal menyimpan file ke storage.");
+            if (!$tempPath) {
+                throw new \Exception("Gagal menyimpan file temporary.");
             }
 
-            // 3. Simpan ke Database
+            // 3. Simpan ke Database dengan status 'uploading'
             $design = Design::create([
                 'project_id' => $projectId,
                 'user_id' => Auth::id(),
                 'title' => $request->title,
-                'file_path' => $path,
+                'file_path' => $finalPath, // Job will ensure this path becomes valid
                 'type' => $request->type,
-                'status' => 'pending',
+                'status' => 'uploading', // New status indicating async process
                 'studio_id' => Auth::id()
             ]);
 
-            // Update status project jika masih negosiasi
+            // 4. Dispatch Job for Background Processing
+            \App\Jobs\ProcessDesignUpload::dispatch($design->id, $tempPath, $finalPath);
+
+            // Update status project jika masih negosiasi (Optimistic update)
             if ($project->status === 'negotiation') {
                 $project->update(['status' => 'designing']);
             }
 
             return response()->json([
-                'message' => 'Desain berhasil diupload',
+                'message' => 'Desain sedang diproses di background',
                 'data' => $design
-            ], 201);
+            ], 202); // 202 Accepted
 
         } catch (\Exception $e) {
             Log::error("Upload Design Error: " . $e->getMessage());
@@ -92,7 +96,7 @@ class DesignController extends Controller
     public function destroy($id)
     {
         $design = Design::findOrFail($id);
-        
+
         if (Storage::disk('public')->exists($design->file_path)) {
             Storage::disk('public')->delete($design->file_path);
         }

@@ -16,17 +16,27 @@ class ProjectController extends Controller
 {
     use RecalculateProjectProgress;
 
+    use Illuminate\Support\Facades\Cache; // Added Cache Facade
+
     public function index(Request $request)
     {
         Gate::authorize("view project");
 
-        $query = Project::with(['marketing', 'client'])->latest();
+        // Cache Key based on request parameters (page, filters)
+        // Using a short TTL (e.g., 60 seconds) for near-real-time data without hitting DB every millisecond
+        $cacheKey = 'projects_list_' . md5(json_encode($request->all()));
 
-        if ($request->has('client_id')) {
-            $query->where('client_id', $request->client_id);
-        }
+        $projects = Cache::remember($cacheKey, 60, function () use ($request) {
+            $query = Project::with(['marketing', 'client'])->latest();
 
-        return ProjectResource::collection($query->get());
+            if ($request->has('client_id')) {
+                $query->where('client_id', $request->client_id);
+            }
+
+            return $query->get();
+        });
+
+        return ProjectResource::collection($projects);
     }
 
     public function store(StoreProjectRequest $request)
@@ -117,7 +127,7 @@ class ProjectController extends Controller
         $this->recalculateProgress($id);
 
         return response()->json([
-            'message' => 'Progress desain disimpan', 
+            'message' => 'Progress desain disimpan',
             'progress' => $project->design_progress
         ]);
     }
@@ -135,7 +145,7 @@ class ProjectController extends Controller
 
         // Logika Status Sederhana (Hanya update status jika perlu)
         $status = $project->status;
-        
+
         if ($progress == 100) {
             $status = 'Completed';
         } elseif ($progress > 0) {

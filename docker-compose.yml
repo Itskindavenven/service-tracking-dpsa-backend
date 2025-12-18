@@ -1,0 +1,101 @@
+services:
+  app:
+    build:
+      context: ./service-tracking
+      dockerfile: Dockerfile
+      args:
+        user: laravel
+        uid: 1000
+    image: dpsa-tracking-app
+    container_name: dpsa-app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./service-tracking:/var/www
+    networks:
+      - dpsa-network
+    environment:
+        - DB_HOST=db
+        - REDIS_HOST=redis
+        - QUEUE_CONNECTION=redis
+
+  queue:
+    image: dpsa-tracking-app
+    container_name: dpsa-queue
+    restart: unless-stopped
+    command: php artisan queue:work
+    working_dir: /var/www
+    volumes:
+      - ./service-tracking:/var/www
+    networks:
+      - dpsa-network
+    depends_on:
+      - app
+      - redis
+      - db
+    environment:
+        - DB_HOST=db
+        - REDIS_HOST=redis
+        - QUEUE_CONNECTION=redis
+
+  web:
+    image: nginx:alpine
+    container_name: dpsa-web
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - ./service-tracking:/var/www
+      - ./docker/nginx/conf.d:/etc/nginx/conf.d
+    networks:
+      - dpsa-network
+    depends_on:
+      - app
+
+  db:
+    image: mysql:8.0
+    container_name: dpsa-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-dpsa_tracking}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-root}
+      MYSQL_USER: ${DB_USERNAME:-laravel}
+      SERVICE_TAGS: dev
+      SERVICE_NAME: mysql
+    volumes:
+      - db-data:/var/lib/mysql
+    networks:
+      - dpsa-network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: dpsa-pma
+    restart: unless-stopped
+    ports:
+      - "8082:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: ${DB_USERNAME:-laravel}
+      PMA_PASSWORD: ${DB_PASSWORD:-root}
+    networks:
+      - dpsa-network
+    depends_on:
+      - db
+
+  redis:
+    image: redis:alpine
+    container_name: dpsa-redis
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    networks:
+      - dpsa-network
+
+networks:
+  dpsa-network:
+    driver: bridge
+
+volumes:
+  db-data:
+  redis-data:

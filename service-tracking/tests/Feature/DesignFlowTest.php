@@ -36,7 +36,8 @@ class DesignFlowTest extends TestCase
             'notes' => 'Tolong buatkan 3D realistik'
         ]);
 
-        $response->assertStatus(201);
+        $response->assertStatus(202);
+        // Status might be 'uploading' initially
         $this->assertDatabaseHas('designs', ['project_id' => $project->id, 'studio_id' => $studio->id]);
     }
 
