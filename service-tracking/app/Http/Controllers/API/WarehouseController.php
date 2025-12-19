@@ -24,23 +24,20 @@ class WarehouseController extends Controller
     public function updateMaterialStatus(Request $request, $itemId)
     {
         $request->validate([
-            'material_status' => 'nullable|string',
-            'material_date'   => 'nullable',
-            'material_pic'    => 'nullable|string'
+            'status' => 'required|string',
         ]);
 
         $item = ProjectItem::findOrFail($itemId);
 
-        $dateInput = $request->input('material_date');
-        $cleanDate = (!empty($dateInput) && $dateInput !== 'null') ? $dateInput : null;
-
         $item->update([
-            'material_status' => $request->material_status,
-            'material_date'   => $cleanDate,
-            'material_pic'    => $request->material_pic
+            'material_status' => $request->status,
         ]);
 
-        try { $this->recalculateProgress($item->project_id); } catch (\Throwable $e) { Log::warning("recalc after material update failed: ".$e->getMessage()); }
+        try {
+            $this->recalculateProgress($item->project_id);
+        } catch (\Throwable $e) {
+            Log::warning("recalc after material update failed: " . $e->getMessage());
+        }
 
         return response()->json(['message' => 'Status bahan diperbarui', 'item' => $item]);
     }

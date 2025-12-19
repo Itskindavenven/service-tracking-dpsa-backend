@@ -13,6 +13,13 @@ class ProductionFlowTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        $this->seed();
+    }
+
     public function test_ppic_can_assign_division()
     {
         $ppic = User::factory()->create();

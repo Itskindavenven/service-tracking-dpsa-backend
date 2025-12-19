@@ -14,21 +14,29 @@ class ProjectInitiationTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        $this->seed();
+    }
+
     public function test_marketing_can_login()
     {
+        $email = fake()->unique()->safeEmail();
         $user = User::factory()->create([
-            'email' => 'marketing@example.com',
+            'email' => $email,
             'password' => bcrypt('password'),
         ]);
         $user->assignRole('Marketing');
 
         $response = $this->postJson('/api/login', [
-            'email' => 'marketing@example.com',
+            'email' => $email,
             'password' => 'password',
         ]);
 
         $response->assertStatus(200)
-            ->assertJsonStructure(['token']);
+            ->assertJsonStructure(['access_token']);
     }
 
     public function test_marketing_can_create_client()
@@ -90,7 +98,7 @@ class ProjectInitiationTest extends TestCase
 
         $this->assertDatabaseHas('project_items', [
             'project_id' => $project->id,
-            'name' => 'Backdrop TV HPL'
+            'item' => 'Backdrop TV HPL'
         ]);
     }
 }

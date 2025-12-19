@@ -15,30 +15,38 @@ class DesignFlowTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed();
+    }
+
     public function test_marketing_can_upload_initial_design()
     {
-        Storage::fake('s3');
+        Storage::fake('public');
 
         $marketing = User::factory()->create();
         $marketing->assignRole('Marketing');
         Sanctum::actingAs($marketing, ['*']);
 
-        $studio = User::factory()->create();
-        $studio->assignRole('Studio');
-
         $project = Project::factory()->create();
-
-        $file = UploadedFile::fake()->image('sketch.jpg');
+        $file = UploadedFile::fake()->create('sketch.jpg');
 
         $response = $this->postJson("/api/projects/{$project->id}/designs", [
-            'studio_id' => $studio->id,
-            'initial_file' => $file,
-            'notes' => 'Tolong buatkan 3D realistik'
+            'title' => 'Initial Sketch',
+            'type' => 'initial',
+            'file' => $file,
         ]);
 
         $response->assertStatus(202);
-        // Status might be 'uploading' initially
-        $this->assertDatabaseHas('designs', ['project_id' => $project->id, 'studio_id' => $studio->id]);
+
+        // Check database for design creation
+        // Note: Status is 'uploading' initially, and job processes it.
+        $this->assertDatabaseHas('designs', [
+            'project_id' => $project->id,
+            'title' => 'Initial Sketch',
+            'status' => 'uploading'
+        ]);
     }
 
     public function test_studio_can_view_tasks()
@@ -50,9 +58,12 @@ class DesignFlowTest extends TestCase
         $project = Project::factory()->create();
         Design::create([
             'project_id' => $project->id,
+            'user_id' => $studio->id, // Assigned to studio
             'studio_id' => $studio->id,
+            'title' => 'Task 1',
+            'file_path' => 'dummy/path.jpg',
             'status' => 'pending_upload',
-            'marketing_id' => 1 // dummy
+            'type' => 'initial'
         ]);
 
         $response = $this->getJson('/api/designs/my-tasks');
@@ -63,7 +74,7 @@ class DesignFlowTest extends TestCase
 
     public function test_studio_can_upload_final_design()
     {
-        Storage::fake('s3');
+        Storage::fake('public');
 
         $studio = User::factory()->create();
         $studio->assignRole('Studio');
@@ -72,12 +83,15 @@ class DesignFlowTest extends TestCase
         $project = Project::factory()->create();
         $design = Design::create([
             'project_id' => $project->id,
+            'user_id' => $studio->id,
             'studio_id' => $studio->id,
+            'title' => 'Task 1',
+            'file_path' => 'dummy/path.jpg',
             'status' => 'pending_upload',
-            'marketing_id' => 1
+            'type' => 'initial'
         ]);
 
-        $file = UploadedFile::fake()->image('render.jpg');
+        $file = UploadedFile::fake()->create('render.jpg');
 
         $response = $this->postJson("/api/designs/{$design->id}/upload-final", [
             'final_file' => $file
@@ -93,18 +107,23 @@ class DesignFlowTest extends TestCase
         $marketing->assignRole('Marketing');
         Sanctum::actingAs($marketing, ['*']);
 
-        $project = Project::factory()->create();
+        $project = Project::factory()->create(['status' => 'designing']);
+        $studio = User::factory()->create();
+
         $design = Design::create([
             'project_id' => $project->id,
-            'studio_id' => 2,
+            'user_id' => $studio->id,
+            'studio_id' => $studio->id,
+            'title' => 'Final Render',
+            'file_path' => 'designs/final.jpg',
             'status' => 'pending_review',
-            'marketing_id' => $marketing->id
+            'type' => 'final'
         ]);
 
         $response = $this->postJson("/api/designs/{$design->id}/approve");
 
         $response->assertStatus(200);
         $this->assertEquals('approved', $design->fresh()->status);
-        $this->assertEquals('pending', $project->fresh()->status); // Project status updates to pending (ready)
+        $this->assertEquals('pending', $project->fresh()->status);
     }
 }

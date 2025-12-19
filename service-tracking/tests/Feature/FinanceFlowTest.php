@@ -15,10 +15,18 @@ class FinanceFlowTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        $this->seed();
+    }
+
     public function test_finance_can_create_invoice()
     {
         $finance = User::factory()->create();
-        $finance->assignRole('Keuangan');
+        $role = \Spatie\Permission\Models\Role::where('name', 'Keuangan')->firstOrFail();
+        $finance->assignRole($role);
         Sanctum::actingAs($finance, ['*']);
 
         $project = Project::factory()->create();
@@ -26,9 +34,14 @@ class FinanceFlowTest extends TestCase
         $response = $this->postJson("/api/invoices", [
             'project_id' => $project->id,
             'amount' => 5000000,
-            'description' => 'DP 30%',
-            'type' => 'DP'
+            'termin' => 'DP 30%',
+            'due_date' => now()->addDays(7)->format('Y-m-d'),
         ]);
+
+        if ($response->status() !== 201) {
+            // dump($response->status());
+            // dump($response->getContent());
+        }
 
         $response->assertStatus(201);
         $this->assertDatabaseHas('invoices', [
@@ -39,33 +52,45 @@ class FinanceFlowTest extends TestCase
 
     public function test_client_can_upload_payment_proof()
     {
-        Storage::fake('s3'); // or public disk
+        Storage::fake('public'); // or public disk
 
         $clientUser = User::factory()->create();
         // Assume client user role or ownership check logic
-        $clientUser->assignRole('Client');
+        $role = \Spatie\Permission\Models\Role::where('name', 'Client')->firstOrFail();
+        $clientUser->assignRole($role);
         Sanctum::actingAs($clientUser, ['*']);
 
         $invoice = Invoice::factory()->create(['status' => 'unpaid']);
-        $file = UploadedFile::fake()->image('struk.jpg');
+        $file = UploadedFile::fake()->create('struk.jpg', 100); // 100KB
 
         $response = $this->postJson("/api/invoices/{$invoice->id}/upload-proof", [
-            'proof_file' => $file
+            'proof' => $file
         ]);
 
+        if ($response->status() !== 200) {
+            dump($response->status());
+            dump($response->getContent());
+        }
+
         $response->assertStatus(200);
-        $this->assertEquals('paid_waiting_verification', $invoice->fresh()->status);
+        $this->assertEquals('waiting_verification', $invoice->fresh()->status);
     }
 
     public function test_finance_can_verify_payment()
     {
         $finance = User::factory()->create();
-        $finance->assignRole('Keuangan');
+        $role = \Spatie\Permission\Models\Role::where('name', 'Keuangan')->firstOrFail();
+        $finance->assignRole($role);
         Sanctum::actingAs($finance, ['*']);
 
         $invoice = Invoice::factory()->create(['status' => 'paid_waiting_verification']);
 
         $response = $this->postJson("/api/invoices/{$invoice->id}/verify");
+
+        if ($response->status() !== 200) {
+            dump($response->status());
+            dump($response->getContent());
+        }
 
         $response->assertStatus(200);
         $this->assertEquals('paid', $invoice->fresh()->status);

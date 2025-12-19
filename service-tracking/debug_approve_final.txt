@@ -1,0 +1,27 @@
+
+   FAIL  Tests\Feature\DesignFlowTest
+  ⨯ marketing can approve design                                         8.56s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\DesignFlowTest > marketing can approve design          
+  Failed asserting that two strings are equal.
+  -'approved'
+  +'pending_review'
+  
+
+  at tests/Feature/DesignFlowTest.php:131
+    127▕             dump($response->getContent());
+    128▕         }
+    129▕ 
+    130▕         $response->assertStatus(200);
+  ➜ 131▕         $this->assertEquals('approved', $design->fresh()->status);
+    132▕         dump($project->fresh()->status);
+    133▕         $this->assertEquals('pending', $project->fresh()->status);
+    134▕     }
+    135▕ }
+
+  1   tests/Feature/DesignFlowTest.php:131
+
+
+  Tests:    1 failed (2 assertions)
+  Duration: 10.10s
+

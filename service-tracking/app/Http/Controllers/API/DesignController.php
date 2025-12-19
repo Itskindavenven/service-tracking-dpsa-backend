@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Models\Design;
 use App\Models\Project;
+use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Log;
 
 class DesignController extends Controller
 {
+    use ApiResponse;
+
     public function index($projectId)
     {
         $designs = Design::where('project_id', $projectId)
@@ -31,7 +34,7 @@ class DesignController extends Controller
             ];
         });
 
-        return response()->json(['data' => $data]);
+        return $this->success($data, 'Designs retrieved successfully');
     }
 
     public function store(Request $request, $projectId)
@@ -48,7 +51,7 @@ class DesignController extends Controller
 
             // 2. Upload File Sementara (Fast)
             if (!$request->hasFile('file')) {
-                return response()->json(['message' => 'File tidak ditemukan.'], 422);
+                return $this->validationError(['file' => ['File tidak ditemukan']], 'File is required');
             }
 
             $file = $request->file('file');
@@ -80,16 +83,11 @@ class DesignController extends Controller
                 $project->update(['status' => 'designing']);
             }
 
-            return response()->json([
-                'message' => 'Desain sedang diproses di background',
-                'data' => $design
-            ], 202); // 202 Accepted
+            return $this->accepted($design, 'Desain sedang diproses di background');
 
         } catch (\Exception $e) {
             Log::error("Upload Design Error: " . $e->getMessage());
-            return response()->json([
-                'message' => 'Gagal upload: ' . $e->getMessage()
-            ], 500);
+            throw $e; // Let global handler handle it
         }
     }
 
@@ -104,5 +102,85 @@ class DesignController extends Controller
         $design->delete();
 
         return response()->json(['message' => 'Desain dihapus']);
+    }
+    public function show($id)
+    {
+        $design = Design::with('user')->findOrFail($id);
+        return response()->json(['data' => $design]);
+    }
+
+    public function myTasks(Request $request)
+    {
+        $user = Auth::user();
+        // Assuming 'studios' see designs assigned to them (user_id or studio_id?)
+        // Migration has 'user_id' and 'studio_id'. We should check both or prefer user_id.
+        // Test sets user_id.
+        $designs = Design::where('user_id', $user->id)
+            ->orWhere('studio_id', $user->id)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json(['data' => $designs]);
+    }
+
+    public function uploadFinalDesign(Request $request, $id)
+    {
+        $request->validate([
+            'final_file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240',
+        ]);
+
+        $design = Design::findOrFail($id);
+
+        if ($request->hasFile('final_file')) {
+            // Delete old file if exists?
+            // if ($design->file_path && Storage::disk('public')->exists($design->file_path)) {
+            //    Storage::disk('public')->delete($design->file_path);
+            // }
+
+            $path = $request->file('final_file')->store("designs/{$design->project_id}/final", 'public');
+
+            $design->update([
+                'file_path' => $path,
+                'status' => 'pending_review',
+                'type' => 'final'
+            ]);
+
+            return response()->json(['message' => 'Desain final diupload', 'data' => $design]);
+        }
+
+        return response()->json(['message' => 'File tidak ditemukan'], 422);
+    }
+
+    public function approveDesign($id)
+    {
+        $design = Design::findOrFail($id);
+        $design->update([
+            'status' => 'approved',
+            'approved_at' => now()
+        ]);
+
+        $project = Project::find($design->project_id);
+        if ($project) {
+            if ($project->status === 'designing' || $project->status === 'negotiation') {
+                $project->status = 'pending';
+                $project->save();
+            }
+        }
+
+        return response()->json(['message' => 'Desain disetujui', 'data' => $design]);
+    }
+
+    public function requestRevision(Request $request, $id)
+    {
+        $request->validate(['notes' => 'required|string']);
+
+        $design = Design::findOrFail($id);
+        $design->update([
+            'status' => 'revision_required',
+            // Store notes? Maybe in a separate table 'design_revisions' or just log it.
+            // For simplicity, we just update status here.
+        ]);
+
+        return response()->json(['message' => 'Revisi diminta', 'data' => $design]);
     }
 }

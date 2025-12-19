@@ -1,0 +1,39 @@
+422 // tests/Feature/FinanceFlowTest.php:42
+"{"message":"The termin field is required. (and 1 more error)","errors":{"termin":["The termin field is required."],"due_date":["The due date field is required."]}}" // tests/Feature/FinanceFlowTest.php:43
+
+   FAIL  Tests\Feature\FinanceFlowTest
+  ⨯ finance can create invoice                                           8.33s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\FinanceFlowTest > finance can create invoice           
+  Expected response status code [201] but received 422.
+Failed asserting that 422 is identical to 201.
+
+The following errors occurred during the last request:
+
+{
+    "message": "The termin field is required. (and 1 more error)",
+    "errors": {
+        "termin": [
+            "The termin field is required."
+        ],
+        "due_date": [
+            "The due date field is required."
+        ]
+    }
+}
+
+  at tests/Feature/FinanceFlowTest.php:46
+     42▕             dump($response->status());
+     43▕             dump($response->getContent());
+     44▕         }
+     45▕ 
+  ➜  46▕         $response->assertStatus(201);
+     47▕         $this->assertDatabaseHas('invoices', [
+     48▕             'project_id' => $project->id,
+     49▕             'amount' => 5000000
+     50▕         ]);
+
+
+  Tests:    1 failed (1 assertions)
+  Duration: 9.88s
+

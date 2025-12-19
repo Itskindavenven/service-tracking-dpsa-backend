@@ -3,6 +3,12 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\QueryException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,11 +20,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // Alias middleware route
         $middleware->alias([
-            'auth.bearer'        => \App\Http\Middleware\AuthenticateWithBearerToken::class,
+            'auth.bearer' => \App\Http\Middleware\AuthenticateWithBearerToken::class,
 
             // Tambahkan 3 baris ini:
-            'role'               => \Spatie\Permission\Middlewares\RoleMiddleware::class,
-            'permission'         => \Spatie\Permission\Middlewares\PermissionMiddleware::class,
+            'role' => \Spatie\Permission\Middlewares\RoleMiddleware::class,
+            'permission' => \Spatie\Permission\Middlewares\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middlewares\RoleOrPermissionMiddleware::class,
         ]);
     })
@@ -26,5 +32,74 @@ return Application::configure(basePath: dirname(__DIR__))
         App\Providers\AuthServiceProvider::class,
     ])
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Handle API exceptions with JSON responses
+        $exceptions->render(function (Throwable $e, $request) {
+            // Only handle API requests
+            if (!$request->is('api/*')) {
+                return null;
+            }
+
+            // Authentication Exception - 401
+            if ($e instanceof AuthenticationException) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthenticated. Please login first.',
+                ], 401);
+            }
+
+            // Authorization Exception - 403
+            if ($e instanceof AuthorizationException) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage() ?: 'You do not have permission to perform this action.',
+                ], 403);
+            }
+
+            // Model Not Found - 404
+            if ($e instanceof ModelNotFoundException) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Resource not found.',
+                ], 404);
+            }
+
+            // Not Found HTTP - 404
+            if ($e instanceof NotFoundHttpException) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Route not found.',
+                ], 404);
+            }
+
+            // Validation Exception - 422
+            if ($e instanceof ValidationException) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validation failed.',
+                    'errors' => $e->errors(),
+                ], 422);
+            }
+
+            // Database Query Exception - 500
+            if ($e instanceof QueryException) {
+                $message = config('app.debug')
+                    ? $e->getMessage()
+                    : 'Database error occurred.';
+
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                ], 500);
+            }
+
+            // General Exception - 500
+            $message = config('app.debug')
+                ? $e->getMessage()
+                : 'An unexpected error occurred.';
+
+            return response()->json([
+                'success' => false,
+                'message' => $message,
+            ], 500);
+        });
     })->create();

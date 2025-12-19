@@ -1,0 +1,196 @@
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                    0.14s  
+
+   PASS  Tests\Feature\AuthTest
+  ✓ user can register                                                    7.38s  
+  ✓ user can login                                                       0.53s  
+  ✓ user can logout                                                      0.23s  
+
+   PASS  Tests\Feature\DeliveryFlowTest
+  ✓ qc can pass project                                                  0.48s  
+  ✓ logistics can upload surat jalan                                     0.68s  
+  ✓ logistics can upload bast                                            0.47s  
+
+   PASS  Tests\Feature\DesignFlowTest
+  ✓ marketing can upload initial design                                  1.05s  
+  ✓ studio can view tasks                                                0.41s  
+  ✓ studio can upload final design                                       0.51s  
+  ✓ marketing can approve design                                         0.43s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response                        0.54s  
+
+   PASS  Tests\Feature\FinanceFlowTest
+  ✓ finance can create invoice                                           0.33s  
+  ✓ client can upload payment proof                                      0.38s  
+  ✓ finance can verify payment                                           0.40s  
+
+   PASS  Tests\Feature\MasterDataTest
+  ✓ admin can create user                                                0.30s  
+  ✓ admin can view users                                                 0.39s  
+  ✓ marketing can list clients                                           0.31s  
+  ✓ can list mdl catalogs                                                0.31s  
+
+   FAIL  Tests\Feature\ProductionFlowTest
+  ⨯ ppic can assign division                                             0.53s  
+  ⨯ warehouse can update material status                                 0.32s  
+  ⨯ production can update progress                                       0.34s  
+
+   FAIL  Tests\Feature\ProjectInitiationTest
+  ⨯ marketing can login                                                  0.41s  
+  ✓ marketing can create client                                          0.34s  
+  ✓ marketing can create project                                         0.30s  
+  ⨯ marketing can add items to project                                   0.61s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProductionFlowTest > ppic can assig…  QueryException   
+  SQLSTATE[HY000]: General error: 1 table project_items has no column named name (Connection: sqlite, SQL: insert into "project_items" ("name", "description", "progress", "status", "project_id", "updated_at", "created_at") values (Lemari Tanam DarkOliveGreen, Dibuat dengan bahan multiplek dan finishing HPL., 0, Pending, 1, 2025-12-19 04:26:40, 2025-12-19 04:26:40))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+18 vendor frames [22m
+  19  tests/Feature/ProductionFlowTest.php:30
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProductionFlowTest > warehouse can…   QueryException   
+  SQLSTATE[HY000]: General error: 1 table project_items has no column named name (Connection: sqlite, SQL: insert into "project_items" ("name", "description", "progress", "status", "project_id", "material_status", "updated_at", "created_at") values (Lemari Tanam DarkSlateGray, Dibuat dengan bahan multiplek dan finishing HPL., 0, Pending, 1, Not Available, 2025-12-19 04:26:40, 2025-12-19 04:26:40))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+18 vendor frames [22m
+  19  tests/Feature/ProductionFlowTest.php:47
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProductionFlowTest > production can…  QueryException   
+  SQLSTATE[HY000]: General error: 1 table project_items has no column named name (Connection: sqlite, SQL: insert into "project_items" ("name", "description", "progress", "status", "project_id", "updated_at", "created_at") values (Backdrop TV Beige, Dibuat dengan bahan multiplek dan finishing HPL., 0, Pending, 1, 2025-12-19 04:26:41, 2025-12-19 04:26:41))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:824
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕ 
+  ➜ 824▕             throw new QueryException(
+    825▕                 $this->getName(), $query, $this->prepareBindings($bindings), $e
+    826▕             );
+    827▕         }
+    828▕     }
+
+      [2m+18 vendor frames [22m
+  19  tests/Feature/ProductionFlowTest.php:67
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProjectInitiati…  UniqueConstraintViolationException   
+  SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: users.email (Connection: sqlite, SQL: insert into "users" ("name", "email", "email_verified_at", "password", "remember_token", "updated_at", "created_at") values (Tyrique Bartoletti, marketing@example.com, 2025-12-19 04:26:41, $2y$04$HK6wRdAn4GjjJnTdnCt1AuFj74BSjTWeWmuQfoFd/GGrt0kQJvarq, anpJP09a8E, 2025-12-19 04:26:41, 2025-12-19 04:26:41))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:819
+    815▕         // message to include the bindings with SQL, which will make this exception a
+    816▕         // lot more helpful to the developer instead of just the database's errors.
+    817▕         catch (Exception $e) {
+    818▕             if ($this->isUniqueConstraintError($e)) {
+  ➜ 819▕                 throw new UniqueConstraintViolationException(
+    820▕                     $this->getName(), $query, $this->prepareBindings($bindings), $e
+    821▕                 );
+    822▕             }
+    823▕
+
+      [2m+18 vendor frames [22m
+  19  tests/Feature/ProjectInitiationTest.php:26
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProjectInitiationTest > marketing can add items to…    
+  Expected response status code [201] but received 500.
+Failed asserting that 500 is identical to 201.
+
+The following exception occurred during the last request:
+
+Error: Call to undefined method App\Http\Controllers\API\ProjectItemController::store() in /var/www/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php:46
+Stack trace:
+#0 /var/www/vendor/laravel/framework/src/Illuminate/Routing/Route.php(265): Illuminate\Routing\ControllerDispatcher->dispatch(Object(Illuminate\Routing\Route), Object(App\Http\Controllers\API\ProjectItemController), 'store')
+#1 /var/www/vendor/laravel/framework/src/Illuminate/Routing/Route.php(211): Illuminate\Routing\Route->runController()
+#2 /var/www/vendor/laravel/framework/src/Illuminate/Routing/Router.php(822): Illuminate\Routing\Route->run()
+#3 /var/www/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\Routing\Router->Illuminate\Routing\{closure}(Object(Illuminate\Http\Request))
+#4 /var/www/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php(50): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#5 /var/www/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#6 /var/www/vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php(63): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#7 /var/www/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Auth\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure), 'sanctum')
+#8 /var/www/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#9 /var/www/vendor/laravel/framework/src/Illuminate/Routing/Router.php(821): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#10 /var/www/vendor/laravel/framework/src/Illuminate/Routing/Router.php(800): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+#11 /var/www/vendor/laravel/framework/src/Illuminate/Routing/Router.php(764): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+#12 /var/www/vendor/laravel/framework/src/Illuminate/Routing/Router.php(753): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+#13 /var/www/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+#14 /var/www/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\Foundation\Http\Kernel->Illuminate\Foundation\Http\{closure}(Object(Illuminate\Http\Request))
+#15 /var/www/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#16 /var/www/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#17 /var/www/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+#18 /var/www/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#19 /var/www/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#20 /var/www/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#21 /var/www/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#22 /var/www/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+#23 /var/www/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(109): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#24 /var/www/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+#25 /var/www/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(61): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#26 /var/www/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+#27 /var/www/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(58): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#28 /var/www/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+#29 /var/www/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#30 /var/www/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks->handle(Object(Illuminate\Http\Request), Object(Closure))
+#31 /var/www/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(26): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#32 /var/www/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\ValidatePathEncoding->handle(Object(Illuminate\Http\Request), Object(Closure))
+#33 /var/www/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#34 /var/www/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#35 /var/www/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+#36 /var/www/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(607): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+#37 /var/www/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(573): Illuminate\Foundation\Testing\TestCase->call('POST', '/api/projects/1...', Array, Array, Array, Array, '{"name":"Backdr...')
+#38 /var/www/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(411): Illuminate\Foundation\Testing\TestCase->json('POST', '/api/projects/1...', Array, Array, 0)
+#39 /var/www/tests/Feature/ProjectInitiationTest.php(90): Illuminate\Foundation\Testing\TestCase->postJson('/api/projects/1...', Array)
+#40 /var/www/vendor/phpunit/phpunit/src/Framework/TestCase.php(1657): Tests\Feature\ProjectInitiationTest->test_marketing_can_add_items_to_project()
+#41 /var/www/vendor/phpunit/phpunit/src/Framework/TestCase.php(515): PHPUnit\Framework\TestCase->runTest()
+#42 /var/www/vendor/phpunit/phpunit/src/Framework/TestRunner/TestRunner.php(87): PHPUnit\Framework\TestCase->runBare()
+#43 /var/www/vendor/phpunit/phpunit/src/Framework/TestCase.php(361): PHPUnit\Framework\TestRunner->run(Object(Tests\Feature\ProjectInitiationTest))
+#44 /var/www/vendor/phpunit/phpunit/src/Framework/TestSuite.php(369): PHPUnit\Framework\TestCase->run()
+#45 /var/www/vendor/phpunit/phpunit/src/Framework/TestSuite.php(369): PHPUnit\Framework\TestSuite->run()
+#46 /var/www/vendor/phpunit/phpunit/src/Framework/TestSuite.php(369): PHPUnit\Framework\TestSuite->run()
+#47 /var/www/vendor/phpunit/phpunit/src/TextUI/TestRunner.php(64): PHPUnit\Framework\TestSuite->run()
+#48 /var/www/vendor/phpunit/phpunit/src/TextUI/Application.php(211): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\TextUI\Configuration\Configuration), Object(PHPUnit\Runner\ResultCache\DefaultResultCache), Object(PHPUnit\Framework\TestSuite))
+#49 /var/www/vendor/phpunit/phpunit/phpunit(104): PHPUnit\TextUI\Application->run(Array)
+#50 {main}
+
+----------------------------------------------------------------------------------
+
+Call to undefined method App\Http\Controllers\API\ProjectItemController::store()
+
+  at tests/Feature/ProjectInitiationTest.php:96
+     92▕             'description' => 'Ukuran 2x3 meter',
+     93▕             'quantity' => 1
+     94▕         ]);
+     95▕ 
+  ➜  96▕         $response->assertStatus(201);
+     97▕ 
+     98▕         $this->assertDatabaseHas('project_items', [
+     99▕             'project_id' => $project->id,
+    100▕             'name' => 'Backdrop TV HPL'
+
+
+  Tests:    5 failed, 21 passed (45 assertions)
+  Duration: 19.94s
+

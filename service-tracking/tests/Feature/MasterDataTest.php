@@ -11,10 +11,17 @@ class MasterDataTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        $this->seed();
+    }
+
     public function test_admin_can_create_user()
     {
         $admin = User::factory()->create();
-        $admin->assignRole('Superuser');
+        $admin->assignRole('Super-Admin');
         Sanctum::actingAs($admin, ['*']);
 
         $response = $this->postJson('/api/users', [
@@ -32,7 +39,7 @@ class MasterDataTest extends TestCase
     public function test_admin_can_view_users()
     {
         $admin = User::factory()->create();
-        $admin->assignRole('Superuser');
+        $admin->assignRole('Super-Admin');
         Sanctum::actingAs($admin, ['*']);
 
         User::factory()->count(3)->create();

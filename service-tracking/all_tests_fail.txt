@@ -1,0 +1,228 @@
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                    0.13s  
+
+   PASS  Tests\Feature\AuthTest
+  ✓ user can register                                                    7.24s  
+  ✓ user can login                                                       0.55s  
+  ✓ user can logout                                                      0.25s  
+
+   PASS  Tests\Feature\DeliveryFlowTest
+  ✓ qc can pass project                                                  0.47s  
+  ✓ logistics can upload surat jalan                                     0.66s  
+  ✓ logistics can upload bast                                            0.49s  
+
+   PASS  Tests\Feature\DesignFlowTest
+  ✓ marketing can upload initial design                                  1.23s  
+  ✓ studio can view tasks                                                0.44s  
+  ✓ studio can upload final design                                       0.47s  
+  ✓ marketing can approve design                                         0.45s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response                        0.67s  
+
+   PASS  Tests\Feature\FinanceFlowTest
+  ✓ finance can create invoice                                           0.32s  
+  ✓ client can upload payment proof                                      0.39s  
+  ✓ finance can verify payment                                           0.43s  
+
+   FAIL  Tests\Feature\MasterDataTest
+  ⨯ admin can create user                                                0.37s  
+  ⨯ admin can view users                                                 0.21s  
+  ⨯ marketing can list clients                                           0.17s  
+  ✓ can list mdl catalogs                                                0.21s  
+
+   FAIL  Tests\Feature\ProductionFlowTest
+  ⨯ ppic can assign division                                             0.23s  
+  ⨯ warehouse can update material status                                 0.21s  
+  ⨯ production can update progress                                       0.17s  
+
+   FAIL  Tests\Feature\ProjectInitiationTest
+  ⨯ marketing can login                                                  0.18s  
+  ⨯ marketing can create client                                          0.19s  
+  ⨯ marketing can create project                                         0.20s  
+  ⨯ marketing can add items to project                                   0.16s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\MasterDataTest > admin can create…  RoleDoesNotExist   
+  There is no role named `Superuser` for guard `web`.
+
+  at vendor/spatie/laravel-permission/src/Exceptions/RoleDoesNotExist.php:11
+      7▕ class RoleDoesNotExist extends InvalidArgumentException
+      8▕ {
+      9▕     public static function named(string $roleName, ?string $guardName)
+     10▕     {
+  ➜  11▕         return new static(__('There is no role named `:role` for guard `:guard`.', [
+     12▕             'role' => $roleName,
+     13▕             'guard' => $guardName,
+     14▕         ]));
+     15▕     }
+
+      [2m+7 vendor frames [22m
+  8   tests/Feature/MasterDataTest.php:17
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\MasterDataTest > admin can view u…  RoleDoesNotExist   
+  There is no role named `Superuser` for guard `web`.
+
+  at vendor/spatie/laravel-permission/src/Exceptions/RoleDoesNotExist.php:11
+      7▕ class RoleDoesNotExist extends InvalidArgumentException
+      8▕ {
+      9▕     public static function named(string $roleName, ?string $guardName)
+     10▕     {
+  ➜  11▕         return new static(__('There is no role named `:role` for guard `:guard`.', [
+     12▕             'role' => $roleName,
+     13▕             'guard' => $guardName,
+     14▕         ]));
+     15▕     }
+
+      [2m+7 vendor frames [22m
+  8   tests/Feature/MasterDataTest.php:35
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\MasterDataTest > marketing can li…  RoleDoesNotExist   
+  There is no role named `Marketing` for guard `web`.
+
+  at vendor/spatie/laravel-permission/src/Exceptions/RoleDoesNotExist.php:11
+      7▕ class RoleDoesNotExist extends InvalidArgumentException
+      8▕ {
+      9▕     public static function named(string $roleName, ?string $guardName)
+     10▕     {
+  ➜  11▕         return new static(__('There is no role named `:role` for guard `:guard`.', [
+     12▕             'role' => $roleName,
+     13▕             'guard' => $guardName,
+     14▕         ]));
+     15▕     }
+
+      [2m+7 vendor frames [22m
+  8   tests/Feature/MasterDataTest.php:49
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProductionFlowTest > ppic can ass…  RoleDoesNotExist   
+  There is no role named `PPIC` for guard `web`.
+
+  at vendor/spatie/laravel-permission/src/Exceptions/RoleDoesNotExist.php:11
+      7▕ class RoleDoesNotExist extends InvalidArgumentException
+      8▕ {
+      9▕     public static function named(string $roleName, ?string $guardName)
+     10▕     {
+  ➜  11▕         return new static(__('There is no role named `:role` for guard `:guard`.', [
+     12▕             'role' => $roleName,
+     13▕             'guard' => $guardName,
+     14▕         ]));
+     15▕     }
+
+      [2m+7 vendor frames [22m
+  8   tests/Feature/ProductionFlowTest.php:19
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProductionFlowTest > warehouse ca…  RoleDoesNotExist   
+  There is no role named `Gudang` for guard `web`.
+
+  at vendor/spatie/laravel-permission/src/Exceptions/RoleDoesNotExist.php:11
+      7▕ class RoleDoesNotExist extends InvalidArgumentException
+      8▕ {
+      9▕     public static function named(string $roleName, ?string $guardName)
+     10▕     {
+  ➜  11▕         return new static(__('There is no role named `:role` for guard `:guard`.', [
+     12▕             'role' => $roleName,
+     13▕             'guard' => $guardName,
+     14▕         ]));
+     15▕     }
+
+      [2m+7 vendor frames [22m
+  8   tests/Feature/ProductionFlowTest.php:36
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProductionFlowTest > production c…  RoleDoesNotExist   
+  There is no role named `Produksi` for guard `web`.
+
+  at vendor/spatie/laravel-permission/src/Exceptions/RoleDoesNotExist.php:11
+      7▕ class RoleDoesNotExist extends InvalidArgumentException
+      8▕ {
+      9▕     public static function named(string $roleName, ?string $guardName)
+     10▕     {
+  ➜  11▕         return new static(__('There is no role named `:role` for guard `:guard`.', [
+     12▕             'role' => $roleName,
+     13▕             'guard' => $guardName,
+     14▕         ]));
+     15▕     }
+
+      [2m+7 vendor frames [22m
+  8   tests/Feature/ProductionFlowTest.php:56
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProjectInitiationTest > marketing…  RoleDoesNotExist   
+  There is no role named `Marketing` for guard `web`.
+
+  at vendor/spatie/laravel-permission/src/Exceptions/RoleDoesNotExist.php:11
+      7▕ class RoleDoesNotExist extends InvalidArgumentException
+      8▕ {
+      9▕     public static function named(string $roleName, ?string $guardName)
+     10▕     {
+  ➜  11▕         return new static(__('There is no role named `:role` for guard `:guard`.', [
+     12▕             'role' => $roleName,
+     13▕             'guard' => $guardName,
+     14▕         ]));
+     15▕     }
+
+      [2m+7 vendor frames [22m
+  8   tests/Feature/ProjectInitiationTest.php:23
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProjectInitiationTest > marketing…  RoleDoesNotExist   
+  There is no role named `Marketing` for guard `web`.
+
+  at vendor/spatie/laravel-permission/src/Exceptions/RoleDoesNotExist.php:11
+      7▕ class RoleDoesNotExist extends InvalidArgumentException
+      8▕ {
+      9▕     public static function named(string $roleName, ?string $guardName)
+     10▕     {
+  ➜  11▕         return new static(__('There is no role named `:role` for guard `:guard`.', [
+     12▕             'role' => $roleName,
+     13▕             'guard' => $guardName,
+     14▕         ]));
+     15▕     }
+
+      [2m+7 vendor frames [22m
+  8   tests/Feature/ProjectInitiationTest.php:37
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProjectInitiationTest > marketing…  RoleDoesNotExist   
+  There is no role named `Marketing` for guard `web`.
+
+  at vendor/spatie/laravel-permission/src/Exceptions/RoleDoesNotExist.php:11
+      7▕ class RoleDoesNotExist extends InvalidArgumentException
+      8▕ {
+      9▕     public static function named(string $roleName, ?string $guardName)
+     10▕     {
+  ➜  11▕         return new static(__('There is no role named `:role` for guard `:guard`.', [
+     12▕             'role' => $roleName,
+     13▕             'guard' => $guardName,
+     14▕         ]));
+     15▕     }
+
+      [2m+7 vendor frames [22m
+  8   tests/Feature/ProjectInitiationTest.php:57
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ProjectInitiationTest > marketing…  RoleDoesNotExist   
+  There is no role named `Marketing` for guard `web`.
+
+  at vendor/spatie/laravel-permission/src/Exceptions/RoleDoesNotExist.php:11
+      7▕ class RoleDoesNotExist extends InvalidArgumentException
+      8▕ {
+      9▕     public static function named(string $roleName, ?string $guardName)
+     10▕     {
+  ➜  11▕         return new static(__('There is no role named `:role` for guard `:guard`.', [
+     12▕             'role' => $roleName,
+     13▕             'guard' => $guardName,
+     14▕         ]));
+     15▕     }
+
+      [2m+7 vendor frames [22m
+  8   tests/Feature/ProjectInitiationTest.php:78
+
+
+  Tests:    10 failed, 16 passed (33 assertions)
+  Duration: 19.12s
+

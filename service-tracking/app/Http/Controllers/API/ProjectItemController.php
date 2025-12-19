@@ -22,7 +22,52 @@ class ProjectItemController extends Controller
 
             return response()->json(['success' => true, 'data' => $items], 200);
         } catch (\Throwable $e) {
-            Log::error('ProjectItem index error: '.$e->getMessage());
+            Log::error('ProjectItem index error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function store(Request $request, $projectId)
+    {
+        $id = ($projectId instanceof Project) ? $projectId->id : $projectId;
+        $project = Project::find($id);
+        if (!$project)
+            return response()->json(['success' => false, 'message' => 'Project not found'], 404);
+
+        $validator = \Validator::make($request->all(), [
+            'name' => 'required|string',
+            'quantity' => 'required|integer',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
+        }
+
+        try {
+            $item = $project->items()->create([
+                'item' => $request->name,
+                'keterangan' => $request->description ?? '-',
+                'jumlah' => $request->quantity,
+                'status' => 'Menunggu PPIC',
+                'progress' => 0,
+                'harga' => 0,
+                // Default fields
+                'ruang' => 'Umum',
+                'panjang' => 0,
+                'lebar' => 0,
+                'tinggi' => 0,
+                'satuan' => 'Unit'
+            ]);
+
+            try {
+                $this->recalculateProgress($project->id);
+            } catch (\Throwable $e) {
+                Log::warning("recalc failed: " . $e->getMessage());
+            }
+
+            return response()->json(['success' => true, 'message' => 'Item berhasil ditambahkan', 'data' => $item], 201);
+        } catch (\Throwable $e) {
+            Log::error('Store Item Error: ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
         }
     }
@@ -31,7 +76,8 @@ class ProjectItemController extends Controller
     {
         $id = ($projectId instanceof Project) ? $projectId->id : $projectId;
         $project = Project::find($id);
-        if (!$project) return response()->json(['success' => false, 'message' => 'Project not found'], 404);
+        if (!$project)
+            return response()->json(['success' => false, 'message' => 'Project not found'], 404);
 
         $validator = \Validator::make($request->all(), [
             'items' => 'required|array',
@@ -46,29 +92,33 @@ class ProjectItemController extends Controller
             DB::beginTransaction();
             foreach ($request->items as $row) {
                 $project->items()->create([
-                    'ruang'      => $row['ruang'] ?? 'Umum',
-                    'item'       => $row['item'],
-                    'panjang'    => isset($row['p']) ? (float) $row['p'] : 0,
-                    'lebar'      => isset($row['l']) ? (float) $row['l'] : 0,
-                    'tinggi'     => isset($row['t']) ? (float) $row['t'] : 0,
-                    'satuan'     => $row['sat'] ?? 'Unit',
-                    'harga'      => 0,
+                    'ruang' => $row['ruang'] ?? 'Umum',
+                    'item' => $row['item'],
+                    'panjang' => isset($row['p']) ? (float) $row['p'] : 0,
+                    'lebar' => isset($row['l']) ? (float) $row['l'] : 0,
+                    'tinggi' => isset($row['t']) ? (float) $row['t'] : 0,
+                    'satuan' => $row['sat'] ?? 'Unit',
+                    'harga' => 0,
                     'keterangan' => $row['keterangan'] ?? '-',
-                    'status'     => 'Menunggu PPIC',
-                    'jumlah'     => 1,
-                    'progress'   => 0
+                    'status' => 'Menunggu PPIC',
+                    'jumlah' => 1,
+                    'progress' => 0
                 ]);
             }
             DB::commit();
 
             // recalc
-            try { $this->recalculateProgress($project->id); } catch (\Throwable $e) { Log::warning("recalc after bulkStore failed: ".$e->getMessage()); }
+            try {
+                $this->recalculateProgress($project->id);
+            } catch (\Throwable $e) {
+                Log::warning("recalc after bulkStore failed: " . $e->getMessage());
+            }
 
             return response()->json(['success' => true, 'message' => 'Berhasil menyimpan'], 201);
 
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Bulk Store Error: '.$e->getMessage());
+            Log::error('Bulk Store Error: ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
         }
     }
@@ -79,19 +129,27 @@ class ProjectItemController extends Controller
 
         $data = $request->validate([
             'progress' => 'sometimes|integer|min:0|max:100',
-            'status'   => 'sometimes|string'
+            'status' => 'sometimes|string',
+            'status_text' => 'sometimes|string'
         ]);
 
         if ($request->has('progress')) {
             $progress = (int) $request->progress;
-            if ($progress == 100) $data['status'] = 'production_done';
-            elseif ($progress > 0) $data['status'] = 'production_process';
-            else $data['status'] = 'production_pending';
+            if ($progress == 100)
+                $data['status'] = 'production_done';
+            elseif ($progress > 0)
+                $data['status'] = 'production_process';
+            else
+                $data['status'] = 'production_pending';
         }
 
         $projectItem->update($data);
 
-        try { $this->recalculateProgress($projectItem->project_id); } catch (\Throwable $e) { Log::warning("recalc after item update failed: ".$e->getMessage()); }
+        try {
+            $this->recalculateProgress($projectItem->project_id);
+        } catch (\Throwable $e) {
+            Log::warning("recalc after item update failed: " . $e->getMessage());
+        }
 
         return response()->json(['message' => 'Updated', 'data' => $projectItem]);
     }
@@ -103,11 +161,15 @@ class ProjectItemController extends Controller
             $projectId = $item->project_id;
             $item->delete();
 
-            try { $this->recalculateProgress($projectId); } catch (\Throwable $e) { Log::warning("recalc after delete failed: ".$e->getMessage()); }
+            try {
+                $this->recalculateProgress($projectId);
+            } catch (\Throwable $e) {
+                Log::warning("recalc after delete failed: " . $e->getMessage());
+            }
 
             return response()->json(['success' => true, 'message' => 'Item dihapus']);
         } catch (\Throwable $e) {
-            Log::error("ProjectItem destroy error: ".$e->getMessage());
+            Log::error("ProjectItem destroy error: " . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Gagal hapus'], 500);
         }
     }

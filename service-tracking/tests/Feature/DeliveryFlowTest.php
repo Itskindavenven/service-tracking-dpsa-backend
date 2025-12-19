@@ -14,10 +14,16 @@ class DeliveryFlowTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed();
+    }
+
     public function test_qc_can_pass_project()
     {
         $qc = User::factory()->create();
-        $qc->assignRole('QC'); // Or Quality Control
+        $qc->assignRole('Quality Control'); // Or Quality Control
         Sanctum::actingAs($qc, ['*']);
 
         $project = Project::factory()->create(['status' => 'in_progress']);
@@ -30,31 +36,41 @@ class DeliveryFlowTest extends TestCase
 
     public function test_logistics_can_upload_surat_jalan()
     {
-        Storage::fake('s3');
+        Storage::fake('public');
 
         $logistics = User::factory()->create();
-        $logistics->assignRole('PPIC'); // Assuming PPIC/Logistics handles this
+        $logistics->assignRole('PPIC');
         Sanctum::actingAs($logistics, ['*']);
 
         $project = Project::factory()->create(['status' => 'delivery']);
 
-        // Buat dummy delivery jika perlu, atau endpoint otomatis buat
-        // Untuk case ini kita tes endpoint project delivery
+        // 1. Sync / Create Delivery Slot
+        $this->postJson("/api/projects/{$project->id}/deliveries", [
+            'jumlah_delivery' => 1,
+            'items' => [
+                ['delivery_order' => 1, 'plat_truck' => 'B 1234 XYZ']
+            ]
+        ])->assertStatus(200);
+
+        $delivery = \App\Models\ProjectDelivery::where('project_id', $project->id)->first();
+
+        // 2. Upload Surat Jalan
         $file = UploadedFile::fake()->create('surat_jalan.pdf');
 
-        $response = $this->postJson("/api/projects/{$project->id}/deliveries", [
-            'type' => 'surat_jalan',
-            'file' => $file,
-            'description' => 'Pengiriman Tahap 1'
+        $response = $this->postJson("/api/deliveries/{$delivery->id}/surat-jalan", [
+            'file' => $file
         ]);
 
         $response->assertStatus(200);
-        // Assert storage has file logic
+        
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
+        $disk->assertExists($delivery->fresh()->surat_jalan_path);
     }
 
     public function test_logistics_can_upload_bast()
     {
-        Storage::fake('s3');
+        Storage::fake('public');
 
         $logistics = User::factory()->create();
         $logistics->assignRole('PPIC');
@@ -65,10 +81,11 @@ class DeliveryFlowTest extends TestCase
 
         $response = $this->postJson("/api/projects/{$project->id}/basts", [
             'file' => $file,
-            'notes' => 'Serah terima selesai'
+            'no_surat' => 'BAST/001/TEST',
+            'date' => '2024-01-01',
         ]);
 
-        $response->assertStatus(201); // or 200 depending on controller
+        $response->assertStatus(201);
         $this->assertDatabaseHas('basts', ['project_id' => $project->id]);
     }
 }

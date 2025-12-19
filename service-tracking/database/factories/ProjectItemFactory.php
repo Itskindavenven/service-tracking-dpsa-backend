@@ -10,10 +10,17 @@ class ProjectItemFactory extends Factory
     {
         $items = ['Kitchen Set', 'Lemari Tanam', 'Meja Rias', 'Partisi Ruangan', 'Backdrop TV'];
         return [
-            'name' => fake()->randomElement($items) . ' ' . fake()->colorName(),
-            'description' => 'Dibuat dengan bahan multiplek dan finishing HPL.',
+            'ruang' => fake()->randomElement(['Ruang Tamu', 'Kamar Tidur', 'Dapur', 'Kantor']),
+            'item' => fake()->randomElement($items) . ' ' . fake()->colorName(),
+            'panjang' => fake()->randomFloat(2, 1, 5),
+            'lebar' => fake()->randomFloat(2, 1, 3),
+            'tinggi' => fake()->randomFloat(2, 1, 3),
+            'satuan' => 'Unit',
+            'harga' => 0,
+            'keterangan' => 'Dibuat dengan bahan multiplek dan finishing HPL.',
+            'status' => 'Menunggu PPIC',
+            'jumlah' => 1,
             'progress' => 0,
-            'status' => 'Pending',
         ];
     }
 }
