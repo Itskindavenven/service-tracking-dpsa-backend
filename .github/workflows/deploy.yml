@@ -21,17 +21,20 @@ jobs:
         extensions: mbstring, bcmath, intl, pdo_mysql
 
     - name: 📦 Install Composer Dependencies
-      working-directory: ./service-tracking
+      # Pastikan di repo kamu memang ada folder bernama 'service-tracking'
+      working-directory: ./service-tracking 
       run: composer install --no-dev --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --optimize-autoloader
 
-    - name: 📂 Sync files via FTP
+    - name: 📂 Sync files via FTPS
       uses: SamKirkland/FTP-Deploy-Action@v4.3.4
       with:
         server: ${{ secrets.FTP_SERVER }}
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
-        local-dir: ./service-tracking/
-        server-dir: ./
+        protocol: ftps             # <--- PERBAIKAN: Pakai FTPS biar tembus firewall
+        port: 21                   # <--- Port standar
+        local-dir: ./service-tracking/  # Upload isi folder ini
+        server-dir: ./             # Ke root folder akun FTP
         exclude: |
           **/.git*
           **/.git*/**
