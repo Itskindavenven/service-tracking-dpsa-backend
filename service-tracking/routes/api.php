@@ -23,6 +23,8 @@ use App\Http\Controllers\API\PPICController;
 use App\Http\Controllers\API\WarehouseController;
 use App\Http\Controllers\API\PPICDokubahController;
 use App\Http\Controllers\API\CartController;
+use App\Http\Controllers\API\UserApprovalController;
+use App\Http\Controllers\API\TestEmailController;
 
 // ======================================================
 // PUBLIC ROUTES
@@ -37,6 +39,14 @@ Route::get('/health', function () {
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
+// Self-registration endpoints
+Route::post('/internal/register', [AuthController::class, 'registerInternal']);
+Route::post('/external/register', [AuthController::class, 'registerExternal']);
+
+// Test email endpoint (development only)
+Route::post('/test/email', [TestEmailController::class, 'sendTest']);
+Route::get('/test/email/config', [TestEmailController::class, 'getConfig']);
+
 // ======================================================
 // PROTECTED ROUTES (require SANCTUM login)
 // ======================================================
@@ -45,6 +55,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // AUTH
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', fn(Request $request) => $request->user());
+
+    // NOTIFICATIONS
+    Route::get('/notifications', [\App\Http\Controllers\API\NotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [\App\Http\Controllers\API\NotificationController::class, 'unreadCount']);
+    Route::post('/notifications/{id}/read', [\App\Http\Controllers\API\NotificationController::class, 'markAsRead']);
+    Route::post('/notifications/mark-all-read', [\App\Http\Controllers\API\NotificationController::class, 'markAllAsRead']);
 
     // ==================================================
     // PROJECT MASTER
@@ -66,6 +82,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('{project}/pass-qc', [ProjectController::class, 'passQualityControl']);
         Route::post('{project}/confirm', [ProjectApprovalController::class, 'confirm']);
         Route::post('{project}/upload-spk', [ProjectSPKController::class, 'uploadSPK']);
+        Route::post('{project}/sync-progress', [ProjectController::class, 'syncProgress']);
 
         // Project SPK & Quotation
         Route::get('{project}/spk', [ProjectSPKController::class, 'show']);
@@ -92,6 +109,17 @@ Route::middleware(['auth:sanctum'])->group(function () {
         // Designs per Project
         Route::get('{project}/designs', [DesignController::class, 'index']);
         Route::post('{project}/designs', [DesignController::class, 'store']);
+
+        // Work Scopes per Project
+        Route::get('{project}/work-scopes', [\App\Http\Controllers\API\ProjectWorkScopeController::class, 'index']);
+        Route::post('{project}/work-scopes/assign', [\App\Http\Controllers\API\ProjectWorkScopeController::class, 'assign']);
+        Route::put('{project}/work-scopes/{id}/toggle', [\App\Http\Controllers\API\ProjectWorkScopeController::class, 'toggle']);
+        Route::get('{project}/work-scopes/progress', [\App\Http\Controllers\API\ProjectWorkScopeController::class, 'progress']);
+
+        // Project Messages & Activity Logs
+        Route::get('{project}/messages', [\App\Http\Controllers\API\ProjectMessageController::class, 'index']);
+        Route::post('{project}/messages', [\App\Http\Controllers\API\ProjectMessageController::class, 'store']);
+        Route::get('{project}/activity-logs', [\App\Http\Controllers\API\ActivityLogController::class, 'index']);
     });
 
     // ==================================================
@@ -166,6 +194,29 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // USER CRUD
     // ==================================================
     Route::apiResource('users', \App\Http\Controllers\API\UserController::class);
+
+    // ==================================================
+    // USER APPROVAL MANAGEMENT (Super-Admin only)
+    // ==================================================
+    Route::prefix('admin/users')->group(function () {
+        Route::get('/pending', [UserApprovalController::class, 'index']);
+        Route::post('/{user}/approve', [UserApprovalController::class, 'approve']);
+        Route::post('/{user}/reject', [UserApprovalController::class, 'reject']);
+        Route::get('/approval-stats', [UserApprovalController::class, 'stats']);
+    });
+
+    // ==================================================
+    // WORK SCOPE MANAGEMENT (Admin only)
+    // ==================================================
+    Route::prefix('admin/work-scopes')->group(function () {
+        Route::get('/', [\App\Http\Controllers\API\WorkScopeController::class, 'index']);
+        Route::post('/', [\App\Http\Controllers\API\WorkScopeController::class, 'store']);
+        Route::get('/{workScope}', [\App\Http\Controllers\API\WorkScopeController::class, 'show']);
+        Route::put('/{workScope}', [\App\Http\Controllers\API\WorkScopeController::class, 'update']);
+        Route::delete('/{workScope}', [\App\Http\Controllers\API\WorkScopeController::class, 'destroy']);
+        Route::post('/reorder', [\App\Http\Controllers\API\WorkScopeController::class, 'reorder']);
+    });
+
 
     // ==================================================
     // NOTIFICATIONS

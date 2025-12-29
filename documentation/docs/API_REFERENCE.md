@@ -33,8 +33,10 @@ Authentication is handled via **Laravel Sanctum** with Bearer tokens.
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | `GET` | `/health` | Health check endpoint |
-| `POST` | `/register` | Register a new user |
+| `POST` | `/register` | Register a new user (legacy) |
 | `POST` | `/login` | Login and receive access token |
+| `POST` | `/internal/register` | Self-registration for internal staff |
+| `POST` | `/external/register` | Self-registration for clients |
 
 ### Protected Endpoints
 
@@ -328,9 +330,91 @@ All API responses follow a standardized JSON structure:
 
 ## Clients & Users
 
-**Controllers**: `ClientController`, `ClientUserController`, `UserController`
+**Controllers**: `ClientController`, `ClientUserController`, `UserController`, `AuthController`
 
-### Clients
+### Self-Registration (Public Endpoints)
+
+#### Internal Staff Registration
+
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| `POST` | `/internal/register` | Self-registration for internal staff | ❌ |
+
+**Request Body:**
+```json
+{
+  "name": "John Marketing",
+  "email": "john.marketing@example.com",
+  "password": "password123",
+  "password_confirmation": "password123",
+  "role": "Marketing"
+}
+```
+
+**Available Roles:** `Marketing`, `Studio`, `Gudang`, `Produksi`, `Keuangan`, `Quality Control`, `PPIC`
+
+**Response (201 Created):**
+```json
+{
+  "success": true,
+  "message": "Registrasi berhasil",
+  "data": {
+    "access_token": "1|abc123...",
+    "token_type": "Bearer",
+    "user": {
+      "id": 10,
+      "name": "John Marketing",
+      "email": "john.marketing@example.com",
+      "role": "Marketing",
+      "client_id": null
+    }
+  }
+}
+```
+
+---
+
+#### External Client Registration
+
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| `POST` | `/external/register` | Self-registration for clients | ❌ |
+
+**Request Body:**
+```json
+{
+  "name": "Jane Client",
+  "email": "jane@clientcompany.com",
+  "password": "password123",
+  "password_confirmation": "password123",
+  "client_id": 5
+}
+```
+
+**Note:** Multiple users can register for the same `client_id` with different emails.
+
+**Response (201 Created):**
+```json
+{
+  "success": true,
+  "message": "Registrasi berhasil",
+  "data": {
+    "access_token": "2|xyz789...",
+    "token_type": "Bearer",
+    "user": {
+      "id": 11,
+      "name": "Jane Client",
+      "email": "jane@clientcompany.com",
+      "role": "Client",
+      "client_id": 5
+    }
+  }
+}
+```
+
+---
+
+### Client Companies (Admin)
 
 | Method | Endpoint | Description | Auth Required |
 |--------|----------|-------------|---------------|
@@ -340,21 +424,53 @@ All API responses follow a standardized JSON structure:
 | `PUT/PATCH` | `/clients/{id}` | Update client | ✅ |
 | `DELETE` | `/clients/{id}` | Delete client | ✅ |
 
-### Client Users
+---
+
+### Client Users (Deprecated - Use /external/register instead)
 
 | Method | Endpoint | Description | Auth Required |
 |--------|----------|-------------|---------------|
 | `POST` | `/client-users` | Create user for a client | ✅ |
 
-### System Users
+---
+
+### System Users (Admin - Super-Admin Only)
 
 | Method | Endpoint | Description | Auth Required |
 |--------|----------|-------------|---------------|
 | `GET` | `/users` | List all system users | ✅ |
-| `POST` | `/users` | Create system user | ✅ |
+| `POST` | `/users` | Create system user (Super-Admin only) | ✅ |
 | `GET` | `/users/{id}` | Get user details | ✅ |
-| `PUT/PATCH` | `/users/{id}` | Update user | ✅ |
-| `DELETE` | `/users/{id}` | Delete user | ✅ |
+| `PUT/PATCH` | `/users/{id}` | Update user (Super-Admin only) | ✅ |
+| `DELETE` | `/users/{id}` | Delete user (Super-Admin only) | ✅ |
+
+**Query Parameters for GET /users:**
+- `role` - Filter by role (e.g., `?role=Marketing`)
+- `per_page` - Results per page (default: 15)
+
+**Request Body - Create User (POST /users):**
+```json
+{
+  "name": "Sarah Studio",
+  "email": "sarah.studio@example.com",
+  "password": "password123",
+  "password_confirmation": "password123",
+  "role": "Studio"
+}
+```
+
+**Request Body - Update User (PATCH /users/{id}):**
+```json
+{
+  "name": "Updated Name",
+  "email": "newemail@example.com",
+  "password": "newpassword123",
+  "password_confirmation": "newpassword123",
+  "role": "PPIC"
+}
+```
+
+**Note:** All fields are optional for update. Only Super-Admin can create/update/delete users.
 
 ---
 

@@ -18,14 +18,22 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Enable CORS globally (including preflight OPTIONS requests)
+        $middleware->use([
+            \App\Http\Middleware\CorsMiddleware::class,
+        ]);
+
+        // Force JSON response for all API routes
+        $middleware->api(prepend: [
+            \App\Http\Middleware\ForceJsonResponse::class,
+        ]);
+
         // Alias middleware route
         $middleware->alias([
             'auth.bearer' => \App\Http\Middleware\AuthenticateWithBearerToken::class,
-
-            // Tambahkan 3 baris ini:
-            'role' => \Spatie\Permission\Middlewares\RoleMiddleware::class,
-            'permission' => \Spatie\Permission\Middlewares\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middlewares\RoleOrPermissionMiddleware::class,
+            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
+            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
         ]);
     })
     ->withProviders([

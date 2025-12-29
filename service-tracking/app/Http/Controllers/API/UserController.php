@@ -5,87 +5,171 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Http\Resources\UserResource;
+use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-    // TAMPILKAN SEMUA USER
-    public function index()
+    use ApiResponse;
+
+    /**
+     * Display a listing of users with optional role filtering
+     */
+    public function index(Request $request)
     {
-        // Ambil user terbaru, paginate 10 per halaman
-        $users = User::latest()->paginate(10);
+        $query = User::query()->with('roles');
+
+        // Filter by role if provided
+        if ($request->has('role')) {
+            $query->role($request->role);
+        }
+
+        $perPage = $request->get('per_page', 15);
+        $users = $query->latest()->paginate($perPage);
+
         return UserResource::collection($users);
     }
 
-    // TAMBAH USER BARU
+    /**
+     * Store a newly created user (Super-Admin only)
+     */
     public function store(Request $request)
     {
-        $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email',
-            'password' => 'required|string|min:6',
-            'role'     => 'required|string|exists:roles,name',
+        // Check if user is Super-Admin
+        if (!$request->user()->hasRole('Super-Admin')) {
+            return $this->forbidden('Only Super-Admin can create users');
+        }
+
+        $allowedRoles = ['Marketing', 'Studio', 'Gudang', 'Produksi', 'Keuangan', 'Quality Control', 'PPIC'];
+
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8|confirmed',
+            'role' => [
+                'required',
+                'string',
+                function ($attribute, $value, $fail) use ($allowedRoles) {
+                    if (!in_array($value, $allowedRoles)) {
+                        $fail("Role {$value} tidak diperbolehkan. Role yang diperbolehkan: " . implode(', ', $allowedRoles));
+                    }
+                },
+            ],
         ]);
 
+        if ($validator->fails()) {
+            return $this->validationError($validator->errors());
+        }
+
         $user = User::create([
-            'name'     => $request->name,
-            'email'    => $request->email,
+            'name' => $request->name,
+            'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
 
-        // Assign Role (Spatie)
+        // Assign role
         $user->assignRole($request->role);
 
-        return response()->json([
-            'message' => 'User berhasil dibuat',
-            'data'    => new UserResource($user)
-        ], 201);
+        return $this->created(new UserResource($user), 'User berhasil dibuat');
     }
 
-    // UPDATE USER
+    /**
+     * Display the specified user
+     */
+    public function show(User $user)
+    {
+        $user->load('roles');
+        return new UserResource($user);
+    }
+
+    /**
+     * Update the specified user (Super-Admin only)
+     */
     public function update(Request $request, User $user)
     {
-        $request->validate([
-            'name'  => 'required|string|max:255',
-            'email' => ['required', 'email', Rule::unique('users')->ignore($user->id)],
-            'role'  => 'required|string|exists:roles,name',
-            // Password opsional saat edit
-            'password' => 'nullable|string|min:6', 
-        ]);
-
-        $data = [
-            'name'  => $request->name,
-            'email' => $request->email,
-        ];
-
-        // Hanya update password jika diisi
-        if ($request->filled('password')) {
-            $data['password'] = Hash::make($request->password);
+        // Check if user is Super-Admin
+        if (!$request->user()->hasRole('Super-Admin')) {
+            return $this->forbidden('Only Super-Admin can update users');
         }
 
-        $user->update($data);
+        $allowedRoles = ['Marketing', 'Studio', 'Gudang', 'Produksi', 'Keuangan', 'Quality Control', 'PPIC'];
 
-        // Update Role
-        $user->syncRoles([$request->role]);
-
-        return response()->json([
-            'message' => 'User berhasil diperbarui',
-            'data'    => new UserResource($user)
+        $validator = Validator::make($request->all(), [
+            'name' => 'sometimes|required|string|max:255',
+            'email' => [
+                'sometimes',
+                'required',
+                'string',
+                'email',
+                'max:255',
+                Rule::unique('users')->ignore($user->id),
+            ],
+            'password' => 'sometimes|required|string|min:8|confirmed',
+            'role' => [
+                'sometimes',
+                'required',
+                'string',
+                function ($attribute, $value, $fail) use ($allowedRoles) {
+                    if (!in_array($value, $allowedRoles)) {
+                        $fail("Role {$value} tidak diperbolehkan. Role yang diperbolehkan: " . implode(', ', $allowedRoles));
+                    }
+                },
+            ],
         ]);
+
+        if ($validator->fails()) {
+            return $this->validationError($validator->errors());
+        }
+
+        // Update user fields
+        if ($request->has('name')) {
+            $user->name = $request->name;
+        }
+
+        if ($request->has('email')) {
+            $user->email = $request->email;
+        }
+
+        if ($request->has('password')) {
+            $user->password = Hash::make($request->password);
+        }
+
+        $user->save();
+
+        // Update role if provided
+        if ($request->has('role')) {
+            $user->syncRoles([$request->role]);
+        }
+
+        $user->load('roles');
+        return $this->success(new UserResource($user), 'User berhasil diupdate');
     }
 
-    // HAPUS USER
-    public function destroy(User $user)
+    /**
+     * Remove the specified user (Super-Admin only)
+     */
+    public function destroy(Request $request, User $user)
     {
-        // Cegah menghapus diri sendiri
-        if (auth()->id() === $user->id) {
-            return response()->json(['message' => 'Anda tidak bisa menghapus akun sendiri.'], 403);
+        // Check if user is Super-Admin
+        if (!$request->user()->hasRole('Super-Admin')) {
+            return $this->forbidden('Only Super-Admin can delete users');
+        }
+
+        // Prevent deletion of Super-Admin users
+        if ($user->hasRole('Super-Admin')) {
+            return $this->error('Cannot delete Super-Admin users', 403);
+        }
+
+        // Prevent self-deletion
+        if ($user->id === $request->user()->id) {
+            return $this->error('Cannot delete your own account', 403);
         }
 
         $user->delete();
 
-        return response()->json(['message' => 'User berhasil dihapus']);
+        return $this->success(null, 'User berhasil dihapus');
     }
 }

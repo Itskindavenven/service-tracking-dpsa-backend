@@ -22,7 +22,11 @@ class AuthTest extends TestCase
         ]);
 
         $response->assertStatus(201)
-            ->assertJsonStructure(['access_token', 'user']);
+            ->assertJsonStructure([
+                'success',
+                'message',
+                'data' => ['access_token', 'token_type', 'user']
+            ]);
 
         $this->assertDatabaseHas('users', ['email' => 'newuser@example.com']);
     }
@@ -40,7 +44,11 @@ class AuthTest extends TestCase
         ]);
 
         $response->assertStatus(200)
-            ->assertJsonStructure(['access_token']);
+            ->assertJsonStructure([
+                'success',
+                'message',
+                'data' => ['access_token', 'token_type', 'user']
+            ]);
     }
 
     public function test_user_can_logout()
@@ -51,7 +59,10 @@ class AuthTest extends TestCase
         $response = $this->postJson('/api/logout');
 
         $response->assertStatus(200)
-            ->assertJson(['message' => 'Logout berhasil']);
+            ->assertJson([
+                'success' => true,
+                'message' => 'Logout berhasil'
+            ]);
 
         // Ensure token is deleted (handled by Sanctum usually, but we check response mostly)
     }

@@ -36,16 +36,17 @@ export default function () {
 
     let success = check(loginRes, {
         'login status is 200': (r) => r.status === 200,
-        'has token': (r) => r.json('access_token') !== undefined,
+        'has token': (r) => r.json('data.access_token') !== undefined,
     });
 
     if (!success) {
         errorRate.add(1);
+        console.error('Login failed:', loginRes.status, loginRes.body);
         sleep(1);
         return; // Exit if login failed
     }
 
-    let token = loginRes.json('access_token');
+    let token = loginRes.json('data.access_token');
     let params = {
         headers: {
             'Authorization': `Bearer ${token}`,

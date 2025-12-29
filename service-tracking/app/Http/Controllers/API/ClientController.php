@@ -13,15 +13,17 @@ class ClientController extends Controller
     public function index()
     {
         // Gate::authorize('view clients'); 
-        
-        return ClientResource::collection(Client::latest()->paginate(10));
+
+        return ClientResource::collection(
+            Client::withCount('projects')->latest()->paginate(10)
+        );
     }
 
     public function store(StoreClientRequest $request)
     {
         // Untuk create/update/delete, validasi diatur di Frontend (menyembunyikan tombol)
         // Atau biarkan Gate di sini jika ingin strict di backend
-        
+
         $client = Client::create($request->validated());
         return response()->json(new ClientResource($client), 201);
     }
@@ -29,8 +31,8 @@ class ClientController extends Controller
     public function show(Client $client)
     {
         // Gate::authorize('view clients');
-        
-        $client->load(['projects.marketing']); 
+
+        $client->load(['projects.marketing']);
         return new ClientResource($client);
     }
 
